@@ -1,0 +1,20 @@
+# Copy this file to the NetBox Docker deployment directory as
+# docker-compose.override.yml. Place this plugin directory at
+# ./plugins/netbox-prefix-address-map, or update the build context accordingly.
+# Merge with the existing configuration and preserve its other service settings.
+services:
+  netbox:
+    image: netboxcommunity/netbox:v4.7-5.1.2-prefix-address-map-0.3.1
+    build:
+      context: ./plugins/netbox-prefix-address-map
+      dockerfile: docker/Dockerfile
+      args:
+        NETBOX_IMAGE: docker.io/netboxcommunity/netbox:v4.7-5.1.2
+
+  netbox-worker:
+    image: netboxcommunity/netbox:v4.7-5.1.2-prefix-address-map-0.3.1
+    build:
+      context: ./plugins/netbox-prefix-address-map
+      dockerfile: docker/Dockerfile
+      args:
+        NETBOX_IMAGE: docker.io/netboxcommunity/netbox:v4.7-5.1.2

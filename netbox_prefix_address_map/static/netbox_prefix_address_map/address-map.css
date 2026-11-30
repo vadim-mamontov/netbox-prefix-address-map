@@ -1,0 +1,471 @@
+.prefix-address-map-summary {
+  margin-bottom: 1rem;
+}
+
+.prefix-address-map-stat {
+  height: 100%;
+  border-top: 3px solid var(--bs-primary, #0d6efd);
+}
+
+.prefix-address-map-stat-label {
+  color: var(--bs-secondary-color, #6c757d);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.prefix-address-map-stat-value {
+  font-size: 1.7rem;
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 0.2rem 0;
+}
+
+.prefix-address-map-stat-note {
+  color: var(--bs-secondary-color, #6c757d);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.prefix-address-map-progress {
+  height: 0.45rem;
+  margin-top: 0.65rem;
+}
+
+.prefix-address-map-details,
+.prefix-address-map-card {
+  margin-bottom: 1rem;
+}
+
+.prefix-address-map-tree {
+  margin-bottom: 1rem;
+}
+
+.prefix-address-map-tree > summary {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  list-style: none;
+}
+
+.prefix-address-map-tree > summary::-webkit-details-marker,
+.prefix-address-map-tree-node > summary::-webkit-details-marker {
+  display: none;
+}
+
+.prefix-address-map-tree > summary::before {
+  content: "▸";
+  display: inline-block;
+  margin-right: 0.5rem;
+  transition: transform 0.12s ease-in-out;
+}
+
+.prefix-address-map-tree[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.prefix-address-map-tree-caption-icon {
+  fill: none;
+  height: 1.1rem;
+  margin-right: 0.45rem;
+  stroke: var(--bs-primary, #0d6efd);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+  width: 1.1rem;
+}
+
+.prefix-address-map-tree-caption-icon circle {
+  fill: var(--bs-body-bg, #fff);
+}
+
+.prefix-address-map-tree .card-body {
+  max-height: 55vh;
+  overflow: auto;
+}
+
+.prefix-address-map-tree-group + .prefix-address-map-tree-group {
+  border-top: 1px solid var(--bs-border-color, #dee2e6);
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+}
+
+.prefix-address-map-tree-group h3 {
+  font-size: 0.9rem;
+  margin: 0 0 0.4rem;
+}
+
+.prefix-address-map-tree-list {
+  list-style: none;
+  margin: 0;
+  padding-left: 1.35rem;
+}
+
+.prefix-address-map-tree-group > .prefix-address-map-tree-list {
+  padding-left: 0;
+}
+
+.prefix-address-map-tree-list li {
+  line-height: 1.45;
+  min-width: 0;
+  position: relative;
+}
+
+.prefix-address-map-tree-list li::before,
+.prefix-address-map-tree-list li::after {
+  border-color: var(--bs-border-color, #adb5bd);
+  border-style: solid;
+  content: "";
+  left: -0.9rem;
+  position: absolute;
+}
+
+.prefix-address-map-tree-list li::before {
+  border-width: 0 0 0 1px;
+  bottom: -0.25rem;
+  top: 0;
+}
+
+.prefix-address-map-tree-list li::after {
+  border-width: 1px 0 0;
+  top: 0.78rem;
+  width: 0.75rem;
+}
+
+.prefix-address-map-tree-list li:last-child::before {
+  bottom: auto;
+  height: 0.8rem;
+}
+
+.prefix-address-map-tree-node > summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.prefix-address-map-tree-node > summary::before {
+  color: var(--bs-secondary-color, #6c757d);
+  content: "▸";
+  display: inline-block;
+  margin-right: 0.2rem;
+  transition: transform 0.12s ease-in-out;
+}
+
+.prefix-address-map-tree-node[open] > summary {
+  list-style: none;
+}
+
+.prefix-address-map-tree-node[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.prefix-address-map-tree a {
+  align-items: center;
+  border-radius: 0.2rem;
+  display: inline-flex;
+  gap: 0.35rem;
+  padding: 0 0.2rem;
+  text-decoration: none;
+}
+
+.prefix-address-map-tree a:hover {
+  background: var(--bs-tertiary-bg, #f8f9fa);
+  text-decoration: underline;
+}
+
+.prefix-address-map-tree a.is-current {
+  background: var(--bs-primary, #0d6efd);
+  color: #fff;
+  font-weight: 700;
+}
+
+.prefix-address-map-tree-icon {
+  fill: none;
+  flex: 0 0 1rem;
+  height: 1rem;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+  width: 1rem;
+}
+
+.prefix-address-map-tree-icon circle {
+  fill: var(--bs-body-bg, #fff);
+}
+
+.prefix-address-map-details th {
+  white-space: nowrap;
+  width: 18%;
+}
+
+.prefix-address-map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.prefix-address-map-legend span {
+  align-items: center;
+  display: inline-flex;
+  font-size: 0.85rem;
+  gap: 0.4rem;
+}
+
+.prefix-address-map-swatch {
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  border-radius: 2px;
+  display: inline-block;
+  height: 0.85rem;
+  width: 0.85rem;
+}
+
+.prefix-address-map-grid {
+  display: grid;
+  gap: 3px;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  width: 100%;
+}
+
+.prefix-address-map-cell {
+  align-items: center;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 2px;
+  color: #fff;
+  display: flex;
+  font-size: clamp(0.65rem, 0.85vw, 0.8rem);
+  font-variant-numeric: tabular-nums;
+  height: 2rem;
+  justify-content: center;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0.1rem;
+  text-decoration: none;
+  user-select: none;
+}
+
+.prefix-address-map-container-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  max-width: none;
+}
+
+.prefix-address-map-container-row {
+  box-sizing: border-box;
+  display: flex;
+  min-width: 0;
+  overflow: hidden;
+  width: 100%;
+}
+
+.prefix-address-map-container-cell {
+  align-items: center;
+  box-sizing: border-box;
+  flex: 0 1 auto;
+  flex-direction: row;
+  gap: 0.35rem;
+  justify-content: flex-start;
+  min-height: 0;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.1rem 0.45rem;
+  overflow: hidden;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.prefix-address-map-container-cell strong {
+  flex: 0 0 auto;
+  font-size: 0.78rem;
+  line-height: 1;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.prefix-address-map-container-cell.is-compact .prefix-address-map-container-details {
+  display: none;
+}
+
+.prefix-address-map-container-cell.is-compact strong {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.prefix-address-map-container-cell.is-small-text strong {
+  font-size: 0.56rem;
+}
+
+.prefix-address-map-container-cell.is-vertical strong {
+  flex: 0 1 auto;
+  font-size: 0.48rem;
+  line-height: 0.75;
+  max-height: 100%;
+  text-overflow: clip;
+  writing-mode: vertical-rl;
+}
+
+.prefix-address-map-container-cell span {
+  flex: 0 1 auto;
+  font-size: 0.68rem;
+  line-height: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.prefix-address-map-block-description {
+  max-width: 100%;
+  font-size: 0.75rem;
+  font-style: italic;
+  line-height: 1.15;
+  opacity: 0.9;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.prefix-address-map-ip-cell {
+  flex-direction: row;
+  gap: 0.35rem;
+  line-height: 1.1;
+  padding: 0.15rem 0.25rem;
+}
+
+.prefix-address-map-ip-number {
+  font-size: 1.1rem;
+  font-weight: 700;
+  flex: 0 0 auto;
+  line-height: 1.1;
+}
+
+.prefix-address-map-device-name {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 400;
+  line-height: 1.2;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: calc(100% - 2rem);
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.prefix-address-map-tooltip {
+  background: #212529;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  color: #fff;
+  display: none;
+  font-size: 0.8rem;
+  line-height: 1.3;
+  max-width: min(26rem, calc(100vw - 1rem));
+  padding: 0.45rem 0.6rem;
+  pointer-events: none;
+  position: fixed;
+  white-space: normal;
+  z-index: 1080;
+}
+
+.prefix-address-map-tooltip.is-visible {
+  display: block;
+}
+
+.prefix-address-map-tooltip-name {
+  display: block;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.prefix-address-map-tooltip-info {
+  display: block;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.prefix-address-map-context-menu {
+  background: var(--bs-body-bg, #fff);
+  border: 1px solid var(--bs-border-color, #ced4da);
+  border-radius: 4px;
+  box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.18);
+  min-width: 12rem;
+  padding: 0.25rem 0;
+  position: fixed;
+  z-index: 1090;
+}
+
+.prefix-address-map-context-menu a {
+  color: var(--bs-body-color, #212529);
+  display: block;
+  padding: 0.4rem 0.75rem;
+  text-decoration: none;
+}
+
+.prefix-address-map-context-menu a:hover,
+.prefix-address-map-context-menu a:focus {
+  background: var(--bs-tertiary-bg, #f8f9fa);
+  outline: none;
+}
+
+.prefix-address-map-context-menu a[aria-disabled="true"] {
+  color: var(--bs-secondary-color, #6c757d);
+  cursor: not-allowed;
+}
+
+.prefix-address-map-cell[href] {
+  cursor: pointer;
+}
+
+.prefix-address-map-cell[href]:hover {
+  box-shadow: 0 0 0 2px #212529;
+  position: relative;
+  z-index: 1;
+  text-decoration: none;
+}
+
+.prefix-address-map-cell:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+  position: relative;
+  z-index: 2;
+}
+
+.state-available { background-color: #198754; }
+.state-used { background-color: #dc3545; }
+.state-dhcp { background-color: #fd7e14; color: #212529; }
+.state-slaac { background-color: #6f42c1; }
+.state-reserved { background-color: #6c757d; }
+.state-deprecated { background-color: #ffc107; color: #212529; }
+.state-subnet { background-color: #0d6efd; }
+.state-range { background-color: #0dcaf0; color: #212529; }
+.state-range-reserved { background-color: #6610f2; }
+
+.prefix-address-map-caption {
+  color: var(--bs-secondary-color, #6c757d);
+  font-size: 0.8rem;
+  margin-top: 0.75rem;
+}
+
+@media (max-width: 640px) {
+  .prefix-address-map-grid {
+    gap: 2px;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+
+  .prefix-address-map-cell {
+    height: 1.85rem;
+    font-size: 0.7rem;
+  }
+
+}
+
+@media (max-width: 380px) {
+  .prefix-address-map-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

@@ -1,0 +1,152 @@
+(() => {
+  "use strict";
+
+  let contextMenu;
+  let tooltip;
+
+  function closeMenu() {
+    if (contextMenu) {
+      contextMenu.remove();
+      contextMenu = null;
+    }
+  }
+
+  function placeAtPointer(element, x, y) {
+    element.style.left = `${x}px`;
+    element.style.top = `${y}px`;
+    const rect = element.getBoundingClientRect();
+    element.style.left = `${Math.max(4, Math.min(x, window.innerWidth - rect.width - 4))}px`;
+    element.style.top = `${Math.max(4, Math.min(y, window.innerHeight - rect.height - 4))}px`;
+  }
+
+  function addMenuItem(label, url, newTab = false) {
+    const link = document.createElement("a");
+    link.textContent = label;
+    link.setAttribute("role", "menuitem");
+    if (url) {
+      link.href = url;
+      if (newTab) {
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+      }
+    } else {
+      link.setAttribute("aria-disabled", "true");
+      link.tabIndex = -1;
+      link.addEventListener("click", (event) => event.preventDefault());
+    }
+    contextMenu.append(link);
+  }
+
+  function showMenu(cell, x, y) {
+    closeMenu();
+    contextMenu = document.createElement("div");
+    contextMenu.className = "prefix-address-map-context-menu";
+    contextMenu.setAttribute("role", "menu");
+    contextMenu.setAttribute("aria-label", "IP address actions");
+    addMenuItem("Edit IP", cell.dataset.editUrl);
+    addMenuItem("Open device in new tab", cell.dataset.deviceUrl, true);
+    contextMenu.addEventListener("click", (event) => {
+      if (event.target.closest("a[href]")) closeMenu();
+    });
+    document.body.append(contextMenu);
+    placeAtPointer(contextMenu, x, y);
+    contextMenu.querySelector("a[href]")?.focus();
+  }
+
+  function ensureTooltip() {
+    if (tooltip) return tooltip;
+    tooltip = document.createElement("div");
+    tooltip.className = "prefix-address-map-tooltip";
+    tooltip.setAttribute("role", "tooltip");
+    const name = document.createElement("strong");
+    name.className = "prefix-address-map-tooltip-name";
+    const info = document.createElement("span");
+    info.className = "prefix-address-map-tooltip-info";
+    tooltip.append(name, info);
+    document.body.append(tooltip);
+    return tooltip;
+  }
+
+  function showTooltip(cell, x, y) {
+    const name = cell.dataset.tooltipName;
+    if (!name) return;
+    const element = ensureTooltip();
+    element.querySelector(".prefix-address-map-tooltip-name").textContent = name;
+    element.querySelector(".prefix-address-map-tooltip-info").textContent = cell.dataset.tooltipInfo || "";
+    element.classList.add("is-visible");
+    placeAtPointer(element, x + 12, y + 12);
+  }
+
+  function hideTooltip() {
+    tooltip?.classList.remove("is-visible");
+  }
+
+  document.addEventListener("contextmenu", (event) => {
+    const cell = event.target.closest("[data-ip-context-menu]");
+    if (!cell) return;
+    event.preventDefault();
+    showMenu(cell, event.clientX, event.clientY);
+  });
+
+  document.addEventListener("click", (event) => {
+    if (contextMenu && !contextMenu.contains(event.target)) closeMenu();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      closeMenu();
+      hideTooltip();
+    }
+  });
+
+  document.addEventListener("scroll", closeMenu, true);
+
+  document.addEventListener("pointerover", (event) => {
+    const cell = event.target.closest("[data-address-map-tooltip], [data-ip-context-menu]");
+    if (cell) showTooltip(cell, event.clientX, event.clientY);
+  });
+
+  document.addEventListener("pointermove", (event) => {
+    const cell = event.target.closest("[data-address-map-tooltip], [data-ip-context-menu]");
+    if (cell && tooltip?.classList.contains("is-visible")) {
+      placeAtPointer(tooltip, event.clientX + 12, event.clientY + 12);
+    }
+  });
+
+  document.addEventListener("pointerout", (event) => {
+    if (event.target.closest("[data-address-map-tooltip], [data-ip-context-menu]") && !event.relatedTarget?.closest?.("[data-address-map-tooltip], [data-ip-context-menu]")) {
+      hideTooltip();
+    }
+  });
+
+  document.addEventListener("focusin", (event) => {
+    const cell = event.target.closest("[data-address-map-tooltip], [data-ip-context-menu]");
+    if (cell) {
+      const rect = cell.getBoundingClientRect();
+      showTooltip(cell, rect.left + rect.width / 2, rect.top + rect.height / 2);
+    }
+  });
+
+  document.addEventListener("focusout", (event) => {
+    if (event.target.closest("[data-address-map-tooltip], [data-ip-context-menu]")) hideTooltip();
+  });
+
+  if ("ResizeObserver" in window) {
+    const compactObserver = new ResizeObserver((entries) => {
+      entries.forEach(({ target }) => {
+        const compact = target.clientWidth < 160;
+        const smallText = target.clientWidth < 90;
+        const verticalText = target.clientWidth < 36;
+        target.classList.toggle("is-compact", compact);
+        target.classList.toggle("is-small-text", smallText);
+        target.classList.toggle("is-vertical", verticalText);
+        const label = target.querySelector("strong[data-compact-label]");
+        if (label) {
+          label.textContent = compact ? label.dataset.compactLabel : label.dataset.fullLabel;
+        }
+      });
+    });
+    document.querySelectorAll(".prefix-address-map-container-cell").forEach((cell) => compactObserver.observe(cell));
+  }
+})();
+

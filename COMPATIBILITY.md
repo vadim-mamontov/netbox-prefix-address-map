@@ -1,0 +1,11 @@
+# Compatibility Matrix
+
+| Plugin release | Minimum NetBox | Maximum NetBox | Verified against |
+|---|---:|---:|---|
+| 0.3.1 | 4.7.0 | 4.7.x | 4.7.6 |
+| 0.3.0 | 4.7.0 | 4.7.x | 4.7.6 |
+| 0.2.2 | 4.7.0 | 4.7.x | 4.7.6 |
+| 0.2.1 | 4.7.0 | 4.7.x | 4.7.6 |
+| 0.2.0 | 4.7.0 | 4.7.x | 4.7.6 |
+
+The plugin declares NetBox 4.7.0 as its minimum and 4.8.0 as its exclusive maximum. Other NetBox release lines have not been verified.

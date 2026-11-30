@@ -1,0 +1,201 @@
+{% extends 'generic/object.html' %}
+{% load static humanize %}
+
+{% block head %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'netbox_prefix_address_map/address-map.css' %}">
+  <script defer src="{% static 'netbox_prefix_address_map/address-map.js' %}"></script>
+{% endblock head %}
+
+{% block content %}
+  <div class="row prefix-address-map-summary">
+    <div class="col-md-3 col-sm-6">
+      <div class="card prefix-address-map-stat">
+        <div class="card-body">
+          <div class="prefix-address-map-stat-label">Total addresses</div>
+          <div class="prefix-address-map-stat-value">{{ address_map.total_addresses|intcomma }}</div>
+          <div class="prefix-address-map-stat-note">{{ address_map.network }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+      <div class="card prefix-address-map-stat">
+        <div class="card-body">
+          <div class="prefix-address-map-stat-label">{{ address_map.used_label }}</div>
+          <div class="prefix-address-map-stat-value">{{ address_map.used_addresses|intcomma }}</div>
+          {% if address_map.has_subnets %}
+            <div class="prefix-address-map-stat-note">{{ address_map.allocated_subnet_count }} child subnet{{ address_map.allocated_subnet_count|pluralize }}</div>
+          {% else %}
+            <div class="prefix-address-map-stat-note">of {{ address_map.usable_addresses|intcomma }} usable host addresses</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+      <div class="card prefix-address-map-stat">
+        <div class="card-body">
+          <div class="prefix-address-map-stat-label">{{ address_map.available_label }}</div>
+          <div class="prefix-address-map-stat-value">{{ address_map.available_addresses|intcomma }}</div>
+          <div class="prefix-address-map-stat-note">{{ address_map.usable_addresses|intcomma }} usable host addresses</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+      <div class="card prefix-address-map-stat">
+        <div class="card-body">
+          <div class="prefix-address-map-stat-label">Utilization</div>
+          <div class="prefix-address-map-stat-value">{{ address_map.utilization|floatformat:1 }}%</div>
+          <div class="progress prefix-address-map-progress" role="progressbar" aria-label="Prefix utilization" aria-valuenow="{{ address_map.utilization|floatformat:0 }}" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-bar" style="width: {{ address_map.utilization }}%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <details class="card prefix-address-map-tree">
+    <summary class="card-header">
+      <svg class="prefix-address-map-tree-caption-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 3v5M10 8H5v4M10 8h5v4"/><circle cx="10" cy="3" r="1.7"/><circle cx="5" cy="13" r="1.7"/><circle cx="15" cy="13" r="1.7"/></svg>
+      Prefix tree <span class="text-muted small">({{ prefix_tree|length }} address family / VRF groups)</span>
+    </summary>
+    <div class="card-body">
+      {% if prefix_tree %}
+        <div class="prefix-address-map-tree-groups">
+          {% for group in prefix_tree %}
+            <section class="prefix-address-map-tree-group" aria-label="{{ group.label }}">
+              <h3>{{ group.label }}</h3>
+              {% include 'netbox_prefix_address_map/prefix_tree_nodes.html' with nodes=group.roots only %}
+            </section>
+          {% endfor %}
+        </div>
+      {% else %}
+        <span class="text-muted">No prefixes found.</span>
+      {% endif %}
+    </div>
+  </details>
+
+  <div class="card prefix-address-map-details">
+    <div class="card-header"><strong>Prefix details</strong></div>
+    <div class="table-responsive">
+      <table class="table table-hover table-striped mb-0">
+        <tbody>
+          <tr>
+            <th scope="row">Subnet / network address</th>
+            <td><code>{{ address_map.network_address }}</code></td>
+            <th scope="row">Netmask</th>
+            <td><code>{{ address_map.netmask }}</code></td>
+          </tr>
+          <tr>
+            <th scope="row">Broadcast address</th>
+            <td><code>{{ address_map.broadcast }}</code></td>
+            <th scope="row">Usable host range</th>
+            <td><code>{{ address_map.first_usable }} – {{ address_map.last_usable }}</code></td>
+          </tr>
+          <tr>
+            <th scope="row">Description</th>
+            <td colspan="3">{{ object.description|default:"—" }}</td>
+          </tr>
+          <tr>
+            <th scope="row">Location</th>
+            <td>{{ object.scope|default:"—" }}</td>
+            <th scope="row">VLAN</th>
+            <td>
+              {% if object.vlan %}
+                <span class="badge text-bg-secondary">{{ object.vlan.vid }}</span>
+                {{ object.vlan.name }}
+                {% if object.vlan.group %}<span class="text-muted">({{ object.vlan.group }})</span>{% endif %}
+              {% else %}
+                —
+              {% endif %}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card prefix-address-map-card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <strong>Address map</strong>
+      <div class="d-flex align-items-center gap-2">
+        {% if address_map.container_map %}
+          <form method="get" class="d-flex align-items-center gap-1">
+            <label class="small text-muted" for="min-prefix-length">Group below</label>
+            <select class="form-select form-select-sm" id="min-prefix-length" name="min_prefix_length" aria-label="Group blocks more specific than this prefix" onchange="this.form.requestSubmit()">
+              {% for prefix_length in address_map.group_prefix_options %}
+                <option value="{{ prefix_length }}"{% if prefix_length == address_map.selected_group_prefix %} selected{% endif %}>/{{ prefix_length }}</option>
+              {% endfor %}
+            </select>
+          </form>
+        {% endif %}
+        {% if address_map.parent_map_url %}
+          <a class="btn btn-sm btn-outline-secondary" href="{{ address_map.parent_map_url }}" aria-label="Go to parent subnet {{ address_map.parent_prefix }}">← Parent {{ address_map.parent_prefix }}</a>
+        {% endif %}
+        {% if address_map.map_available %}
+          {% if address_map.container_map %}
+            <span class="text-muted">Click a used subnet to open its map, or a free prefix to add one</span>
+          {% else %}
+            <span class="text-muted">Click a used IP to edit it, or a free address to add one</span>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+    <div class="card-body">
+      {% if address_map.map_available %}
+        <div class="prefix-address-map-legend" aria-label="Address map legend">
+          <span><i class="prefix-address-map-swatch state-available"></i>Free</span>
+          <span><i class="prefix-address-map-swatch state-used"></i>Used</span>
+          <span><i class="prefix-address-map-swatch state-dhcp"></i>DHCP</span>
+          <span><i class="prefix-address-map-swatch state-slaac"></i>SLAAC</span>
+          <span><i class="prefix-address-map-swatch state-reserved"></i>Reserved</span>
+          <span><i class="prefix-address-map-swatch state-subnet"></i>Child subnet</span>
+          <span><i class="prefix-address-map-swatch state-range"></i>Address range</span>
+        </div>
+        <div class="prefix-address-map-grid{% if address_map.container_map %} prefix-address-map-container-grid{% endif %}" role="grid" aria-label="Addresses in {{ address_map.network }}">
+          {% if address_map.container_map %}
+            {% for row in address_map.container_rows %}
+              <div class="prefix-address-map-container-row" role="row" style="height: {{ row.height_px }}px">
+              {% for cell in row.cells %}
+                {% if cell.url %}
+                  <a class="prefix-address-map-cell prefix-address-map-container-cell state-{{ cell.state }}" href="{{ cell.url }}" role="gridcell" style="width: {{ cell.width_percent }}%; height: 100%" data-address-map-tooltip data-tooltip-name="{{ cell.label }}" data-tooltip-info="{{ cell.details }}{% if cell.description %} · {{ cell.description }}{% endif %}" title="{{ cell.label }} · {{ cell.details }}{% if cell.description %} · {{ cell.description }}{% endif %}" aria-label="{{ cell.label }} · {{ cell.details }}{% if cell.description %} · {{ cell.description }}{% endif %}">
+                    <strong data-full-label="{{ cell.label }}" data-compact-label="{{ cell.compact_label }}">{{ cell.label }}</strong><span class="prefix-address-map-container-details">{{ cell.details }}{% if cell.description %} · {{ cell.description }}{% endif %}</span>
+                  </a>
+                {% else %}
+                  <div class="prefix-address-map-cell prefix-address-map-container-cell state-{{ cell.state }}" role="gridcell" tabindex="0" style="width: {{ cell.width_percent }}%; height: 100%" data-address-map-tooltip data-tooltip-name="{{ cell.label }}" data-tooltip-info="{{ cell.details }}{% if cell.description %} · {{ cell.description }}{% endif %}" title="{{ cell.label }} · {{ cell.details }}{% if cell.description %} · {{ cell.description }}{% endif %}" aria-label="{{ cell.label }} · {{ cell.details }}{% if cell.description %} · {{ cell.description }}{% endif %}">
+                    <strong data-full-label="{{ cell.label }}" data-compact-label="{{ cell.compact_label }}">{{ cell.label }}</strong><span class="prefix-address-map-container-details">{{ cell.details }}{% if cell.description %} · {{ cell.description }}{% endif %}</span>
+                  </div>
+                {% endif %}
+              {% endfor %}
+              </div>
+            {% endfor %}
+          {% else %}
+            {% for row in address_map.rows %}
+              {% for cell in row %}
+                {% if cell.url %}
+                  <a class="prefix-address-map-cell prefix-address-map-ip-cell state-{{ cell.state }}" href="{{ cell.url }}" role="gridcell"{% if cell.used_ip %} data-ip-context-menu data-edit-url="{{ cell.url }}" data-device-url="{{ cell.device_url }}" data-tooltip-name="{{ cell.device_name }}" data-tooltip-info="{{ cell.tooltip_info }}"{% else %} title="{{ cell.details }}"{% endif %} aria-label="{{ cell.details }}">
+                    <strong class="prefix-address-map-ip-number">{{ cell.label }}</strong>
+                    {% if cell.device_name %}<small class="prefix-address-map-device-name">{{ cell.device_name }}</small>{% endif %}
+                  </a>
+                {% else %}
+                  <div class="prefix-address-map-cell prefix-address-map-ip-cell state-{{ cell.state }}" role="gridcell" tabindex="0" title="{{ cell.details }}" aria-label="{{ cell.details }}">
+                    <strong class="prefix-address-map-ip-number">{{ cell.label }}</strong>
+                    {% if cell.device_name %}<small class="prefix-address-map-device-name">{{ cell.device_name }}</small>{% endif %}
+                  </div>
+                {% endif %}
+              {% endfor %}
+            {% endfor %}
+          {% endif %}
+        </div>
+        {% if address_map.container_map %}
+          <div class="prefix-address-map-caption">Rows are sized in proportion to address space. Blocks broader than the selected threshold keep their own row; more-specific blocks are grouped into aligned rows of that prefix size.</div>
+        {% else %}
+          <div class="prefix-address-map-caption">Cells are ordered from the network address upward. Network, broadcast, and IPv6 subnet-router anycast addresses are marked reserved when applicable.</div>
+        {% endif %}
+      {% else %}
+        <div class="alert alert-info mb-0" role="status">
+          This prefix contains {{ address_map.total_addresses|intcomma }} addresses. The summary above covers the full prefix; the per-address map is limited to {{ address_map.map_limit|intcomma }} cells to keep the page responsive.
+        </div>
+      {% endif %}
+    </div>
+  </div>
+{% endblock content %}

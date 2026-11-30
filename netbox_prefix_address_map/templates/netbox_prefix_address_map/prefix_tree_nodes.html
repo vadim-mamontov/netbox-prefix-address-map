@@ -1,0 +1,22 @@
+<ul class="prefix-address-map-tree-list">
+  {% for node in nodes %}
+    <li>
+      {% if node.children %}
+        <details class="prefix-address-map-tree-node"{% if node.contains_selected %} open{% endif %}>
+          <summary>
+            <a href="{{ node.url }}"{% if node.selected %} class="is-current" aria-current="page"{% endif %}{% if node.description %} title="{{ node.description }}"{% endif %}>
+              <svg class="prefix-address-map-tree-icon has-children" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 3v5M10 8H5v4M10 8h5v4"/><circle cx="10" cy="3" r="1.7"/><circle cx="5" cy="13" r="1.7"/><circle cx="15" cy="13" r="1.7"/></svg>
+              <span>{{ node.prefix }}</span>
+            </a>
+          </summary>
+          {% include 'netbox_prefix_address_map/prefix_tree_nodes.html' with nodes=node.children only %}
+        </details>
+      {% else %}
+        <a class="prefix-address-map-tree-leaf{% if node.selected %} is-current{% endif %}" href="{{ node.url }}"{% if node.selected %} aria-current="page"{% endif %}{% if node.description %} title="{{ node.description }}"{% endif %}>
+          <svg class="prefix-address-map-tree-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 4.5h12v11H4z"/><circle cx="10" cy="10" r="2"/></svg>
+          <span>{{ node.prefix }}</span>
+        </a>
+      {% endif %}
+    </li>
+  {% endfor %}
+</ul>
