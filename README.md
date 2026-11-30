@@ -16,6 +16,32 @@ See [COMPATIBILITY.md](COMPATIBILITY.md) for the version matrix and [CHANGELOG.m
 - Click child blocks to open their maps; click free blocks to create a prefix with its address prefilled. A parent button navigates one level upward.
 - No database models, migrations, or third-party runtime dependencies.
 
+## Screenshots
+
+The screenshots below show the plugin running against a sample NetBox database.
+
+### Address map
+
+Per-address allocation cells, device labels, prefix details, and utilization statistics:
+
+![Address map with assigned and free IP cells](docs/images/address-map-cells.png)
+
+### Container maps
+
+The same container viewed with `/25` and `/28` grouping thresholds, followed by a nested subnet map. Block heights and widths scale with the address space they represent.
+
+![Container address map grouped at /25](docs/images/container-view-25.png)
+
+![Container address map grouped at /28](docs/images/container-view-grouping-28.png)
+
+![Nested prefix address map](docs/images/nested-prefix-map.png)
+
+### Prefix tree
+
+Expanded prefix tree showing nested `/32` hosts and subnet prefixes:
+
+![Expanded prefix tree](docs/images/expanded-prefix-tree.png)
+
 ## Compatibility
 
 This release targets NetBox **4.7.x** and was deployed on NetBox **4.7.6**. It requires Python **3.12 or later** in the NetBox environment. Compatibility with other NetBox major/minor releases has not been verified.
