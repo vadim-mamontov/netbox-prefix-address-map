@@ -368,6 +368,7 @@
   padding: 0.45rem 0.6rem;
   pointer-events: none;
   position: fixed;
+  width: max-content;
   white-space: normal;
   z-index: 1080;
 }
@@ -421,10 +422,13 @@
   cursor: pointer;
 }
 
-.prefix-address-map-cell[href]:hover {
+.prefix-address-map-cell:hover,
+.prefix-address-map-cell:focus-visible {
   box-shadow: 0 0 0 2px #212529;
+  font-weight: 700;
   position: relative;
   z-index: 1;
+  text-shadow: 0 0 2px rgba(0, 0, 0, 0.85), 0 1px 3px rgba(0, 0, 0, 0.75);
   text-decoration: none;
 }
 

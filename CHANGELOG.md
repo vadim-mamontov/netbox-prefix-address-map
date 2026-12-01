@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.7
+
+- Use the styled tooltip for all address-map cells, remove native title tooltips, improve tooltip placement near viewport edges, and strengthen hovered-cell text contrast.
+
 ## 0.3.6
 
 - Include each child prefix's VLAN ID, name, and group in its container-map row and tooltip.

@@ -12,11 +12,23 @@
   }
 
   function placeAtPointer(element, x, y) {
-    element.style.left = `${x}px`;
-    element.style.top = `${y}px`;
+    // Measure from a stable starting point so a tooltip near the viewport edge
+    // does not shrink to the remaining space before its final position is set.
+    element.style.left = "4px";
+    element.style.top = "4px";
     const rect = element.getBoundingClientRect();
-    element.style.left = `${Math.max(4, Math.min(x, window.innerWidth - rect.width - 4))}px`;
-    element.style.top = `${Math.max(4, Math.min(y, window.innerHeight - rect.height - 4))}px`;
+    let left = x + 12;
+    let top = y + 12;
+
+    if (left + rect.width > window.innerWidth - 4) {
+      left = x - rect.width - 12;
+    }
+    if (top + rect.height > window.innerHeight - 4) {
+      top = y - rect.height - 12;
+    }
+
+    element.style.left = `${Math.max(4, Math.min(left, window.innerWidth - rect.width - 4))}px`;
+    element.style.top = `${Math.max(4, Math.min(top, window.innerHeight - rect.height - 4))}px`;
   }
 
   function addMenuItem(label, url, newTab = false) {
@@ -74,7 +86,7 @@
     element.querySelector(".prefix-address-map-tooltip-name").textContent = name;
     element.querySelector(".prefix-address-map-tooltip-info").textContent = cell.dataset.tooltipInfo || "";
     element.classList.add("is-visible");
-    placeAtPointer(element, x + 12, y + 12);
+    placeAtPointer(element, x, y);
   }
 
   function hideTooltip() {
@@ -109,7 +121,7 @@
   document.addEventListener("pointermove", (event) => {
     const cell = event.target.closest("[data-address-map-tooltip], [data-ip-context-menu]");
     if (cell && tooltip?.classList.contains("is-visible")) {
-      placeAtPointer(tooltip, event.clientX + 12, event.clientY + 12);
+      placeAtPointer(tooltip, event.clientX, event.clientY);
     }
   });
 

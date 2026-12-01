@@ -2,6 +2,7 @@
 
 | Plugin release | Minimum NetBox | Maximum NetBox | Verified against |
 |---|---:|---:|---|
+| 0.3.7 | 4.7.0 | 4.7.x | 4.7.6 |
 | 0.3.6 | 4.7.0 | 4.7.x | 4.7.6 |
 | 0.3.5 | 4.7.0 | 4.7.x | 4.7.6 |
 | 0.3.4 | 4.7.0 | 4.7.x | 4.7.6 |

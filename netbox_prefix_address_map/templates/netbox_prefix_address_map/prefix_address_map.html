@@ -3,7 +3,7 @@
 
 {% block head %}
   {{ block.super }}
-  <link rel="stylesheet" href="{% static 'netbox_prefix_address_map/address-map.css' %}?v=0.3.6">
+  <link rel="stylesheet" href="{% static 'netbox_prefix_address_map/address-map.css' %}?v=0.3.7">
   <script defer src="{% static 'netbox_prefix_address_map/address-map.js' %}"></script>
 {% endblock head %}
 
@@ -158,11 +158,11 @@
               <div class="prefix-address-map-container-row" role="row" style="height: {{ row.height_px }}px">
               {% for cell in row.cells %}
                 {% if cell.url %}
-                  <a class="prefix-address-map-cell prefix-address-map-container-cell state-{{ cell.state }}" href="{{ cell.url }}" role="gridcell" style="width: {{ cell.width_percent }}%; height: 100%" data-address-map-tooltip data-tooltip-name="{{ cell.label }}" data-tooltip-info="{{ cell.details }}{% if cell.description %} · {{ cell.description }}{% endif %}" title="{{ cell.label }} · {{ cell.details }}{% if cell.description %} · {{ cell.description }}{% endif %}" aria-label="{{ cell.label }} · {{ cell.details }}{% if cell.description %} · {{ cell.description }}{% endif %}">
+                  <a class="prefix-address-map-cell prefix-address-map-container-cell state-{{ cell.state }}" href="{{ cell.url }}" role="gridcell" style="width: {{ cell.width_percent }}%; height: 100%" data-address-map-tooltip data-tooltip-name="{{ cell.label }}" data-tooltip-info="{{ cell.details }}{% if cell.description %} · {{ cell.description }}{% endif %}" aria-label="{{ cell.label }} · {{ cell.details }}{% if cell.description %} · {{ cell.description }}{% endif %}">
                     <strong data-full-label="{{ cell.label }}" data-compact-label="{{ cell.compact_label }}">{{ cell.label }}</strong><span class="prefix-address-map-container-details">{{ cell.details }}{% if cell.description %} · {{ cell.description }}{% endif %}</span>
                   </a>
                 {% else %}
-                  <div class="prefix-address-map-cell prefix-address-map-container-cell state-{{ cell.state }}" role="gridcell" tabindex="0" style="width: {{ cell.width_percent }}%; height: 100%" data-address-map-tooltip data-tooltip-name="{{ cell.label }}" data-tooltip-info="{{ cell.details }}{% if cell.description %} · {{ cell.description }}{% endif %}" title="{{ cell.label }} · {{ cell.details }}{% if cell.description %} · {{ cell.description }}{% endif %}" aria-label="{{ cell.label }} · {{ cell.details }}{% if cell.description %} · {{ cell.description }}{% endif %}">
+                  <div class="prefix-address-map-cell prefix-address-map-container-cell state-{{ cell.state }}" role="gridcell" tabindex="0" style="width: {{ cell.width_percent }}%; height: 100%" data-address-map-tooltip data-tooltip-name="{{ cell.label }}" data-tooltip-info="{{ cell.details }}{% if cell.description %} · {{ cell.description }}{% endif %}" aria-label="{{ cell.label }} · {{ cell.details }}{% if cell.description %} · {{ cell.description }}{% endif %}">
                     <strong data-full-label="{{ cell.label }}" data-compact-label="{{ cell.compact_label }}">{{ cell.label }}</strong><span class="prefix-address-map-container-details">{{ cell.details }}{% if cell.description %} · {{ cell.description }}{% endif %}</span>
                   </div>
                 {% endif %}
@@ -173,12 +173,12 @@
             {% for row in address_map.rows %}
               {% for cell in row %}
                 {% if cell.url %}
-                  <a class="prefix-address-map-cell prefix-address-map-ip-cell state-{{ cell.state }}" href="{{ cell.url }}" role="gridcell"{% if cell.used_ip %} data-ip-context-menu data-edit-url="{{ cell.url }}" data-device-url="{{ cell.device_url }}" data-tooltip-name="{{ cell.tooltip_name }}" data-tooltip-info="{{ cell.tooltip_info }}"{% else %} title="{{ cell.details }}"{% endif %} aria-label="{{ cell.details }}">
+                  <a class="prefix-address-map-cell prefix-address-map-ip-cell state-{{ cell.state }}" href="{{ cell.url }}" role="gridcell" data-address-map-tooltip data-tooltip-name="{{ cell.tooltip_name|default:cell.label }}" data-tooltip-info="{{ cell.tooltip_info|default:cell.details }}"{% if cell.used_ip %} data-ip-context-menu data-edit-url="{{ cell.url }}" data-device-url="{{ cell.device_url }}"{% endif %} aria-label="{{ cell.details }}">
                     <strong class="prefix-address-map-ip-number">{{ cell.label }}</strong>
                     {% if cell.cell_name %}<small class="prefix-address-map-cell-name">{{ cell.cell_name }}</small>{% endif %}
                   </a>
                 {% else %}
-                  <div class="prefix-address-map-cell prefix-address-map-ip-cell state-{{ cell.state }}" role="gridcell" tabindex="0" title="{{ cell.details }}" aria-label="{{ cell.details }}">
+                  <div class="prefix-address-map-cell prefix-address-map-ip-cell state-{{ cell.state }}" role="gridcell" tabindex="0" data-address-map-tooltip data-tooltip-name="{{ cell.tooltip_name|default:cell.label }}" data-tooltip-info="{{ cell.tooltip_info|default:cell.details }}" aria-label="{{ cell.details }}">
                     <strong class="prefix-address-map-ip-number">{{ cell.label }}</strong>
                     {% if cell.cell_name %}<small class="prefix-address-map-cell-name">{{ cell.cell_name }}</small>{% endif %}
                   </div>
