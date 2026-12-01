@@ -5,7 +5,7 @@ class PrefixAddressMapConfig(PluginConfig):
     name = "netbox_prefix_address_map"
     verbose_name = "Prefix Address Map"
     description = "Show prefix addresses as a color-coded allocation map."
-    version = "0.3.5"
+    version = "0.3.6"
     author = "vadim-mamontov"
     base_url = "prefix-address-map"
     min_version = "4.7.0"

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.6
+
+- Include each child prefix's VLAN ID, name, and group in its container-map row and tooltip.
+
 ## 0.3.5
 
 - Reduce the responsive address-cell minimum width so small screens fit multiple useful columns, and keep empty grid tracks to prevent a partial row from stretching oversized cells.

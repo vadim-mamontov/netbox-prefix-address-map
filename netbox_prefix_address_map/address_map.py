@@ -249,11 +249,17 @@ def build_address_map(prefix, max_addresses=4096, min_prefix_length=None):
                 append_free_prefixes(cursor, start - 1)
 
             block_size = end - start + 1
+            child_details = f"Child subnet · {block_size:,} addresses · {child.status}"
+            if child.vlan:
+                vlan_details = f"VLAN {child.vlan.vid} · {child.vlan.name}"
+                if child.vlan.group:
+                    vlan_details += f" ({child.vlan.group})"
+                child_details += f" · {vlan_details}"
             append_container_row(
                 "subnet",
                 str(child.prefix),
                 block_size,
-                f"Child subnet · {block_size:,} addresses · {child.status}",
+                child_details,
                 description=child.description or "",
                 url=reverse("ipam:prefix_address_map", kwargs={"pk": child.pk}),
                 start=start,
