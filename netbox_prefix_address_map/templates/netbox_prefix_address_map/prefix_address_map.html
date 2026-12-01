@@ -3,7 +3,7 @@
 
 {% block head %}
   {{ block.super }}
-  <link rel="stylesheet" href="{% static 'netbox_prefix_address_map/address-map.css' %}">
+  <link rel="stylesheet" href="{% static 'netbox_prefix_address_map/address-map.css' %}?v=0.3.5">
   <script defer src="{% static 'netbox_prefix_address_map/address-map.js' %}"></script>
 {% endblock head %}
 
@@ -144,7 +144,8 @@
       {% if address_map.map_available %}
         <div class="prefix-address-map-legend" aria-label="Address map legend">
           <span><i class="prefix-address-map-swatch state-available"></i>Free</span>
-          <span><i class="prefix-address-map-swatch state-used"></i>Used</span>
+          <span><i class="prefix-address-map-swatch state-used"></i>Device</span>
+          <span><i class="prefix-address-map-swatch state-dns-only"></i>DNS-only</span>
           <span><i class="prefix-address-map-swatch state-dhcp"></i>DHCP</span>
           <span><i class="prefix-address-map-swatch state-slaac"></i>SLAAC</span>
           <span><i class="prefix-address-map-swatch state-reserved"></i>Reserved</span>
@@ -172,14 +173,14 @@
             {% for row in address_map.rows %}
               {% for cell in row %}
                 {% if cell.url %}
-                  <a class="prefix-address-map-cell prefix-address-map-ip-cell state-{{ cell.state }}" href="{{ cell.url }}" role="gridcell"{% if cell.used_ip %} data-ip-context-menu data-edit-url="{{ cell.url }}" data-device-url="{{ cell.device_url }}" data-tooltip-name="{{ cell.device_name }}" data-tooltip-info="{{ cell.tooltip_info }}"{% else %} title="{{ cell.details }}"{% endif %} aria-label="{{ cell.details }}">
+                  <a class="prefix-address-map-cell prefix-address-map-ip-cell state-{{ cell.state }}" href="{{ cell.url }}" role="gridcell"{% if cell.used_ip %} data-ip-context-menu data-edit-url="{{ cell.url }}" data-device-url="{{ cell.device_url }}" data-tooltip-name="{{ cell.tooltip_name }}" data-tooltip-info="{{ cell.tooltip_info }}"{% else %} title="{{ cell.details }}"{% endif %} aria-label="{{ cell.details }}">
                     <strong class="prefix-address-map-ip-number">{{ cell.label }}</strong>
-                    {% if cell.device_name %}<small class="prefix-address-map-device-name">{{ cell.device_name }}</small>{% endif %}
+                    {% if cell.cell_name %}<small class="prefix-address-map-cell-name">{{ cell.cell_name }}</small>{% endif %}
                   </a>
                 {% else %}
                   <div class="prefix-address-map-cell prefix-address-map-ip-cell state-{{ cell.state }}" role="gridcell" tabindex="0" title="{{ cell.details }}" aria-label="{{ cell.details }}">
                     <strong class="prefix-address-map-ip-number">{{ cell.label }}</strong>
-                    {% if cell.device_name %}<small class="prefix-address-map-device-name">{{ cell.device_name }}</small>{% endif %}
+                    {% if cell.cell_name %}<small class="prefix-address-map-cell-name">{{ cell.cell_name }}</small>{% endif %}
                   </div>
                 {% endif %}
               {% endfor %}

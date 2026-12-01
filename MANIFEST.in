@@ -3,4 +3,5 @@ include docker-compose.plugin.example.yml
 include .dockerignore
 recursive-include netbox_prefix_address_map/templates *.html
 recursive-include netbox_prefix_address_map/static *.css *.js
+recursive-include docs/images *.png
 include docker/Dockerfile

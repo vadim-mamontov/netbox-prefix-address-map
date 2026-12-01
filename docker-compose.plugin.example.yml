@@ -4,7 +4,7 @@
 # Merge with the existing configuration and preserve its other service settings.
 services:
   netbox:
-    image: netboxcommunity/netbox:v4.7-5.1.2-prefix-address-map-0.3.1
+    image: netboxcommunity/netbox:v4.7-5.1.2-prefix-address-map-0.3.5
     build:
       context: ./plugins/netbox-prefix-address-map
       dockerfile: docker/Dockerfile
@@ -12,7 +12,7 @@ services:
         NETBOX_IMAGE: docker.io/netboxcommunity/netbox:v4.7-5.1.2
 
   netbox-worker:
-    image: netboxcommunity/netbox:v4.7-5.1.2-prefix-address-map-0.3.1
+    image: netboxcommunity/netbox:v4.7-5.1.2-prefix-address-map-0.3.5
     build:
       context: ./plugins/netbox-prefix-address-map
       dockerfile: docker/Dockerfile

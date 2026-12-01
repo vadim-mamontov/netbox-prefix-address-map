@@ -41,11 +41,11 @@ def _ip_record_state(record):
     return IP_STATUS_STYLES.get(status, ("used", status.replace("_", " ").title()))
 
 
-def _record_details(record):
+def _record_details(record, include_dns_name=True):
     details = [str(record.address)]
     status = _ip_record_state(record)[1]
     details.append(status)
-    if record.dns_name:
+    if include_dns_name and record.dns_name:
         details.append(record.dns_name)
     if record.description:
         details.append(record.description)
@@ -66,6 +66,12 @@ def _record_device_name(record):
         return getattr(parent_object, "name", None) or str(parent_object)
 
     return ""
+
+
+def _dns_host_label(dns_name):
+    """Return the host label before the DNS zone portion of a DNS name."""
+    name = (dns_name or "").strip().rstrip(".")
+    return name.split(".", 1)[0] if name else ""
 
 
 def _record_device_url(record):
@@ -322,7 +328,8 @@ def build_address_map(prefix, max_addresses=4096, min_prefix_length=None):
                 if network.version == 4
                 else str(offset)
             )
-            device_name = ""
+            cell_name = ""
+            tooltip_name = ""
             device_url = ""
             used_ip = False
             details = f"{address} · Available"
@@ -348,9 +355,22 @@ def build_address_map(prefix, max_addresses=4096, min_prefix_length=None):
                 if record is not None:
                     used_ip = True
                     state, _ = _ip_record_state(record)
-                    details = f"{_record_details(record)} · Click to edit this IP address"
-                    url = reverse("ipam:ipaddress_edit", kwargs={"pk": record.pk})
                     device_name = _record_device_name(record)
+                    dns_name = (record.dns_name or "").strip()
+                    include_dns_name = True
+                    if device_name:
+                        cell_name = device_name
+                        tooltip_name = device_name
+                    elif dns_name:
+                        state = "dns-only"
+                        cell_name = _dns_host_label(dns_name)
+                        tooltip_name = dns_name
+                        include_dns_name = False
+                    details = (
+                        f"{_record_details(record, include_dns_name=include_dns_name)}"
+                        " · Click to edit this IP address"
+                    )
+                    url = reverse("ipam:ipaddress_edit", kwargs={"pk": record.pk})
                     device_url = _record_device_url(record)
                 elif covering_child is not None:
                     state = "subnet"
@@ -371,8 +391,9 @@ def build_address_map(prefix, max_addresses=4096, min_prefix_length=None):
                     "state": state,
                     "details": details,
                     "url": url,
-                    "device_name": device_name,
+                    "cell_name": cell_name,
                     "device_url": device_url,
+                    "tooltip_name": tooltip_name,
                     "used_ip": used_ip,
                     "tooltip_info": details,
                 }

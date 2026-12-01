@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.3.5
+
+- Reduce the responsive address-cell minimum width so small screens fit multiple useful columns, and keep empty grid tracks to prevent a partial row from stretching oversized cells.
+
+## 0.3.4
+
+- Use responsive address-cell columns sized to the map width, allowing more readable labels on narrow screens without oversized cells on wide screens.
+
+## 0.3.3
+
+- Change the DNS-only address color to high-contrast magenta so it stands apart from free addresses.
+
+## 0.3.2
+
+- Show a DNS hostname in unassigned IP cells when a DNS name is present, with the full name in the tooltip and a distinct DNS-only color.
+
 ## 0.3.1
 
 - Prevent grouped container-map cells from overflowing their row by constraining the row and allowing cell widths to shrink for fractional pixel rounding.

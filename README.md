@@ -1,6 +1,6 @@
 # NetBox Prefix Address Map
 
-Version **0.3.1** adds an **Address Map** tab to NetBox Prefix pages. It shows address usage as colored cells, or renders contained prefixes as proportional blocks when a prefix is used as a container.
+Version **0.3.5** adds an **Address Map** tab to NetBox Prefix pages. It shows address usage as colored cells, or renders contained prefixes as proportional blocks when a prefix is used as a container.
 
 See [COMPATIBILITY.md](COMPATIBILITY.md) for the version matrix and [CHANGELOG.md](CHANGELOG.md) for release notes.
 
@@ -9,9 +9,9 @@ See [COMPATIBILITY.md](COMPATIBILITY.md) for the version matrix and [CHANGELOG.m
 - Summary statistics: total, used or allocated, free or unallocated, utilization, usable range, network, netmask, and broadcast.
 - Prefix details: description, scope/location, and VLAN.
 - A collapsed-by-default prefix tree above the details, grouped by IP family and VRF. The selected prefix is highlighted, its branch is expanded when the tree is opened, and entries link to their Address Map. The tree includes prefixes the current user is allowed to view.
-- Up to eight address cells per row, with state colors for free, assigned, DHCP, SLAAC, reserved, deprecated, child subnet, and address range. Prefixes broader than `/24` use enough dotted trailing octets to make each cell label unique (for example, `0.0` through `1.255` in a `/23`).
+- Responsive address-cell columns adapt to map width, keeping labels readable without oversized cells. State colors for free, device-assigned, DNS-only, DHCP, SLAAC, reserved, deprecated, child subnet, and address range. Prefixes broader than `/24` use enough dotted trailing octets to make each cell label unique (for example, `0.0` through `1.255` in a `/23`).
 - Click a used IP to edit it. Right-click a used IP for **Edit IP** and **Open device in new tab** actions. The device action is disabled when no device is assigned.
-- Assigned device names are ellipsized in cells. Hover or keyboard-focus the cell to see a tooltip with the full device name and address details.
+- Assigned device names are ellipsized in cells. For IPs without a device assignment, a DNS name is shown as its host label in magenta. Hover or keyboard-focus the cell to see the full device or DNS name and address details.
 - Prefixes containing child subnets use a container map: each immediate child, including `/32` and `/128` child prefixes, is one block; free space is summarized as clickable CIDR prefixes. A dropdown groups blocks more specific than the selected prefix into aligned rows and updates the view immediately. A selected `/N` row is one text line tall; each broader prefix doubles in height for each fewer prefix bit. Narrow cells use a shortened address, progressively smaller text, and vertical text when needed; full details remain in a tooltip.
 - Click child blocks to open their maps; click free blocks to create a prefix with its address prefilled. A parent button navigates one level upward.
 - No database models, migrations, or third-party runtime dependencies.
@@ -101,14 +101,14 @@ This is for the standard NetBox release-archive or Git installation under `/opt/
 
    ```shell
    sudo install -d -m 0755 /opt/netbox/plugins/wheels
-   sudo install -m 0644 netbox_prefix_address_map-0.3.1-py3-none-any.whl \
+   sudo install -m 0644 netbox_prefix_address_map-0.3.5-py3-none-any.whl \
        /opt/netbox/plugins/wheels/
    ```
 
 2. Add this wheel path on its own line in `/opt/netbox/local_requirements.txt`:
 
    ```text
-   /opt/netbox/plugins/wheels/netbox_prefix_address_map-0.3.1-py3-none-any.whl
+   /opt/netbox/plugins/wheels/netbox_prefix_address_map-0.3.5-py3-none-any.whl
    ```
 
    Keep the existing requirements. NetBox's upgrade script reinstalls packages from this file when it rebuilds the virtual environment.
@@ -157,4 +157,3 @@ For Docker, rebuild the custom image with the new plugin source and deploy it to
 ## License
 
 MIT. See [LICENSE](LICENSE).
-

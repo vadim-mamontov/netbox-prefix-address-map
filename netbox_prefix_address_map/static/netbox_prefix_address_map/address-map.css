@@ -224,7 +224,7 @@
 .prefix-address-map-grid {
   display: grid;
   gap: 3px;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
   width: 100%;
 }
 
@@ -342,7 +342,7 @@
   line-height: 1.1;
 }
 
-.prefix-address-map-device-name {
+.prefix-address-map-cell-name {
   display: block;
   font-size: 0.62rem;
   font-weight: 400;
@@ -437,6 +437,7 @@
 
 .state-available { background-color: #198754; }
 .state-used { background-color: #dc3545; }
+.state-dns-only { background-color: #b4236a; color: #fff; }
 .state-dhcp { background-color: #fd7e14; color: #212529; }
 .state-slaac { background-color: #6f42c1; }
 .state-reserved { background-color: #6c757d; }
@@ -454,7 +455,6 @@
 @media (max-width: 640px) {
   .prefix-address-map-grid {
     gap: 2px;
-    grid-template-columns: repeat(8, minmax(0, 1fr));
   }
 
   .prefix-address-map-cell {
@@ -464,8 +464,3 @@
 
 }
 
-@media (max-width: 380px) {
-  .prefix-address-map-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
