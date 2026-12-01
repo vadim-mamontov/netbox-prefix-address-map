@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.8
+
+- Lighten hovered and focused address cells with a 25% white overlay while preserving each cell's normal text color.
+
 ## 0.3.7
 
 - Use the styled tooltip for all address-map cells, remove native title tooltips, improve tooltip placement near viewport edges, and strengthen hovered-cell text contrast.

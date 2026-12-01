@@ -1,6 +1,6 @@
 # NetBox Prefix Address Map
 
-Version **0.3.7** adds an **Address Map** tab to NetBox Prefix pages. It shows address usage as colored cells, or renders contained prefixes as proportional blocks when a prefix is used as a container.
+Version **0.3.8** adds an **Address Map** tab to NetBox Prefix pages. It shows address usage as colored cells, or renders contained prefixes as proportional blocks when a prefix is used as a container.
 
 See [COMPATIBILITY.md](COMPATIBILITY.md) for the version matrix and [CHANGELOG.md](CHANGELOG.md) for release notes.
 
@@ -101,14 +101,14 @@ This is for the standard NetBox release-archive or Git installation under `/opt/
 
    ```shell
    sudo install -d -m 0755 /opt/netbox/plugins/wheels
-   sudo install -m 0644 netbox_prefix_address_map-0.3.7-py3-none-any.whl \
+   sudo install -m 0644 netbox_prefix_address_map-0.3.8-py3-none-any.whl \
        /opt/netbox/plugins/wheels/
    ```
 
 2. Add this wheel path on its own line in `/opt/netbox/local_requirements.txt`:
 
    ```text
-   /opt/netbox/plugins/wheels/netbox_prefix_address_map-0.3.7-py3-none-any.whl
+   /opt/netbox/plugins/wheels/netbox_prefix_address_map-0.3.8-py3-none-any.whl
    ```
 
    Keep the existing requirements. NetBox's upgrade script reinstalls packages from this file when it rebuilds the virtual environment.

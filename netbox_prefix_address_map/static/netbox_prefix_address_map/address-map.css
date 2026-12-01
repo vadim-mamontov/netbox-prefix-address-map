@@ -424,11 +424,10 @@
 
 .prefix-address-map-cell:hover,
 .prefix-address-map-cell:focus-visible {
+  background-image: linear-gradient(rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.25));
   box-shadow: 0 0 0 2px #212529;
-  font-weight: 700;
   position: relative;
   z-index: 1;
-  text-shadow: 0 0 2px rgba(0, 0, 0, 0.85), 0 1px 3px rgba(0, 0, 0, 0.75);
   text-decoration: none;
 }
 
@@ -449,6 +448,20 @@
 .state-subnet { background-color: #0d6efd; }
 .state-range { background-color: #0dcaf0; color: #212529; }
 .state-range-reserved { background-color: #6610f2; }
+
+.prefix-address-map-cell:hover,
+.prefix-address-map-cell:focus-visible {
+  color: #fff;
+}
+
+.prefix-address-map-cell.state-dhcp:hover,
+.prefix-address-map-cell.state-dhcp:focus-visible,
+.prefix-address-map-cell.state-deprecated:hover,
+.prefix-address-map-cell.state-deprecated:focus-visible,
+.prefix-address-map-cell.state-range:hover,
+.prefix-address-map-cell.state-range:focus-visible {
+  color: #212529;
+}
 
 .prefix-address-map-caption {
   color: var(--bs-secondary-color, #6c757d);

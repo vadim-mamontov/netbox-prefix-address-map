@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "netbox-prefix-address-map"
-version = "0.3.7"
+version = "0.3.8"
 description = "Netdot-style address map tab for NetBox prefixes"
 readme = "README.md"
 requires-python = ">=3.12"
