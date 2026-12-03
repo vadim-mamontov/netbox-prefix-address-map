@@ -3,7 +3,7 @@
 
 {% block head %}
   {{ block.super }}
-  <link rel="stylesheet" href="{% static 'netbox_prefix_address_map/address-map.css' %}?v=0.3.8">
+  <link rel="stylesheet" href="{% static 'netbox_prefix_address_map/address-map.css' %}?v=0.3.9">
   <script defer src="{% static 'netbox_prefix_address_map/address-map.js' %}"></script>
 {% endblock head %}
 
@@ -130,6 +130,9 @@
         {% endif %}
         {% if address_map.parent_map_url %}
           <a class="btn btn-sm btn-outline-secondary" href="{{ address_map.parent_map_url }}" aria-label="Go to parent subnet {{ address_map.parent_prefix }}">← Parent {{ address_map.parent_prefix }}</a>
+        {% endif %}
+        {% if address_map.show_add_child_prefix %}
+          <a class="btn btn-sm btn-primary" href="{{ address_map.child_prefix_add_url }}">+ Add child prefix</a>
         {% endif %}
         {% if address_map.map_available %}
           {% if address_map.container_map %}

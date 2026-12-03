@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.9
+
+- Prefill VRF and Scope (including Site) from the parent prefix when adding a free block as a prefix.
+- Show an Add child prefix button on an empty IP address map.
+
 ## 0.3.8
 
 - Lighten hovered and focused address cells with a 25% white overlay while preserving each cell's normal text color.

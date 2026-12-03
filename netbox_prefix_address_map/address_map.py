@@ -4,6 +4,7 @@ import ipaddress
 import math
 from urllib.parse import urlencode
 
+from django.contrib.contenttypes.models import ContentType
 from django.urls import reverse
 from django.urls.exceptions import NoReverseMatch
 
@@ -72,6 +73,24 @@ def _dns_host_label(dns_name):
     """Return the host label before the DNS zone portion of a DNS name."""
     name = (dns_name or "").strip().rstrip(".")
     return name.split(".", 1)[0] if name else ""
+
+
+def _prefix_add_url(parent_prefix, child_prefix=None):
+    """Build a Prefix add URL inheriting the parent's VRF and Scope."""
+    params = {}
+    if child_prefix is not None:
+        params["prefix"] = str(child_prefix)
+    if parent_prefix.vrf_id:
+        params["vrf"] = parent_prefix.vrf_id
+
+    scope = parent_prefix.scope
+    if scope is not None:
+        params["scope_content_type"] = ContentType.objects.get_for_model(scope).pk
+        params["scope_object_id"] = scope.pk
+
+    query = urlencode(params)
+    url = reverse("ipam:prefix_add")
+    return f"{url}?{query}" if query else url
 
 
 def _record_device_url(record):
@@ -234,13 +253,12 @@ def build_address_map(prefix, max_addresses=4096, min_prefix_length=None):
                 ipaddress.ip_address(end),
             ):
                 block_size = free_prefix.num_addresses
-                query = urlencode({"prefix": str(free_prefix)})
                 append_container_row(
                     "available",
                     str(free_prefix),
                     block_size,
                     f"Free prefix · {block_size:,} addresses",
-                    url=f"{reverse('ipam:prefix_add')}?{query}",
+                    url=_prefix_add_url(prefix, free_prefix),
                     start=int(free_prefix.network_address),
                 )
 
@@ -422,6 +440,12 @@ def build_address_map(prefix, max_addresses=4096, min_prefix_length=None):
         broadcast = "Not applicable (IPv6)"
 
     tracked_addresses = max(used_addresses, 0)
+    show_add_child_prefix = (
+        map_available
+        and not container_map
+        and not child_prefixes
+        and not ip_records
+    )
 
     return {
         "network": str(network),
@@ -444,6 +468,8 @@ def build_address_map(prefix, max_addresses=4096, min_prefix_length=None):
         "parent_map_url": parent_map_url,
         "map_available": map_available,
         "container_map": container_map,
+        "show_add_child_prefix": show_add_child_prefix,
+        "child_prefix_add_url": _prefix_add_url(prefix) if show_add_child_prefix else "",
         "map_limit": max_addresses,
         "container_rows": container_rows,
         "group_prefix_options": valid_group_prefixes if container_map else [],
