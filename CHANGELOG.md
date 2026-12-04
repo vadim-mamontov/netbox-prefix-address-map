@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.12
+
+- Hide zero counts in container cells while retaining them in tooltips.
+
+## 0.3.11
+
+- Show assigned address and direct child prefix counts in container cells and tooltips.
+
+## 0.3.10
+
+- Show each container-map cell's Location alongside VLAN in the cell and tooltip; keep allocation type, address count, and description in the tooltip.
+
 ## 0.3.9
 
 - Prefill VRF and Scope (including Site) from the parent prefix when adding a free block as a prefix.

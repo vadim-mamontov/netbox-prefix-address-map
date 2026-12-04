@@ -1,6 +1,6 @@
 # NetBox Prefix Address Map
 
-Version **0.3.9** adds an **Address Map** tab to NetBox Prefix pages. It shows address usage as colored cells, or renders contained prefixes as proportional blocks when a prefix is used as a container.
+Version **0.3.12** adds an **Address Map** tab to NetBox Prefix pages. It shows address usage as colored cells, or renders contained prefixes as proportional blocks when a prefix is used as a container.
 
 See [COMPATIBILITY.md](COMPATIBILITY.md) for the version matrix and [CHANGELOG.md](CHANGELOG.md) for release notes.
 
@@ -13,7 +13,8 @@ See [COMPATIBILITY.md](COMPATIBILITY.md) for the version matrix and [CHANGELOG.m
 - Click a used IP to edit it. Right-click a used IP for **Edit IP** and **Open device in new tab** actions. The device action is disabled when no device is assigned.
 - Assigned device names are ellipsized in cells. For IPs without a device assignment, a DNS name is shown as its host label in magenta. Hover or keyboard-focus the cell to see the full device or DNS name and address details.
 - Prefixes containing child subnets use a container map: each immediate child, including `/32` and `/128` child prefixes, is one block; free space is summarized as clickable CIDR prefixes. A dropdown groups blocks more specific than the selected prefix into aligned rows and updates the view immediately. A selected `/N` row is one text line tall; each broader prefix doubles in height for each fewer prefix bit. Narrow cells use a shortened address, progressively smaller text, and vertical text when needed; full details remain in a tooltip.
-- Click child blocks to open their maps; click free blocks to create a prefix with its address prefilled. A parent button navigates one level upward.
+- Container cells show Location, VLAN, and nonzero counts of assigned addresses and immediate child prefixes. The tooltip includes both counts even when zero, plus the allocation type, block size, and description.
+- Click child blocks to open their maps; click free blocks to create a prefix with its CIDR, parent VRF, and scope prefilled. A parent button navigates one level upward.
 - No database models, migrations, or third-party runtime dependencies.
 
 ## Screenshots
@@ -101,14 +102,14 @@ This is for the standard NetBox release-archive or Git installation under `/opt/
 
    ```shell
    sudo install -d -m 0755 /opt/netbox/plugins/wheels
-   sudo install -m 0644 netbox_prefix_address_map-0.3.9-py3-none-any.whl \
+   sudo install -m 0644 netbox_prefix_address_map-0.3.12-py3-none-any.whl \
        /opt/netbox/plugins/wheels/
    ```
 
 2. Add this wheel path on its own line in `/opt/netbox/local_requirements.txt`:
 
    ```text
-   /opt/netbox/plugins/wheels/netbox_prefix_address_map-0.3.9-py3-none-any.whl
+   /opt/netbox/plugins/wheels/netbox_prefix_address_map-0.3.12-py3-none-any.whl
    ```
 
    Keep the existing requirements. NetBox's upgrade script reinstalls packages from this file when it rebuilds the virtual environment.

@@ -2,6 +2,7 @@
 
 import ipaddress
 import math
+from bisect import bisect_left
 from urllib.parse import urlencode
 
 from django.contrib.contenttypes.models import ContentType
@@ -223,7 +224,12 @@ def build_address_map(prefix, max_addresses=4096, min_prefix_length=None):
         cursor = int(network.network_address)
         network_end = int(network.broadcast_address)
 
-        def append_container_row(state, label, block_size, details, description="", url="", start=None):
+        hosts = sorted(
+            int(address.ip)
+            for address in ip_queryset.order_by().values_list("address", flat=True).iterator()
+        )
+
+        def append_container_row(state, label, block_size, details, description="", location="", vlan="", url="", start=None, child=None):
             block_prefixlen = network.max_prefixlen - int(math.log2(block_size))
             block_address = ipaddress.ip_address(start)
             if network.version == 4:
@@ -232,13 +238,22 @@ def build_address_map(prefix, max_addresses=4096, min_prefix_length=None):
             else:
                 variable_parts = max(1, (network.max_prefixlen - network.prefixlen + 15) // 16)
                 compact_address = ":".join(block_address.exploded.split(":")[-variable_parts:])
+            assigned = bisect_left(hosts, start + block_size) - bisect_left(hosts, start)
+            if child is not None and child.vrf_id != prefix.vrf_id:
+                assigned = child.get_child_ips().count()
+            direct_children = child.get_children().filter(_depth=child.depth + 1).count() if child is not None else 0
+            count_labels = [(assigned, f"Assigned addresses: {assigned:,}"), (direct_children, f"Direct child prefixes: {direct_children:,}")]
+            counts = " · ".join(label for _, label in count_labels)
             container_rows.append(
                 {
                     "label": label,
                     "compact_label": f"{compact_address}/{block_prefixlen}",
                     "state": state,
-                    "details": details,
+                    "details": f"{details} · {counts}",
+                    "counts": " · ".join(label for count, label in count_labels if count),
                     "description": description,
+                    "location": location,
+                    "vlan": vlan,
                     "url": url,
                     "block_size": block_size,
                     "start": start,
@@ -258,6 +273,7 @@ def build_address_map(prefix, max_addresses=4096, min_prefix_length=None):
                     str(free_prefix),
                     block_size,
                     f"Free prefix · {block_size:,} addresses",
+                    location=str(prefix.scope) if prefix.scope else "",
                     url=_prefix_add_url(prefix, free_prefix),
                     start=int(free_prefix.network_address),
                 )
@@ -268,6 +284,7 @@ def build_address_map(prefix, max_addresses=4096, min_prefix_length=None):
 
             block_size = end - start + 1
             child_details = f"Child subnet · {block_size:,} addresses · {child.status}"
+            vlan_details = ""
             if child.vlan:
                 vlan_details = f"VLAN {child.vlan.vid} · {child.vlan.name}"
                 if child.vlan.group:
@@ -279,6 +296,9 @@ def build_address_map(prefix, max_addresses=4096, min_prefix_length=None):
                 block_size,
                 child_details,
                 description=child.description or "",
+                location=str(child.scope or prefix.scope) if (child.scope or prefix.scope) else "",
+                vlan=vlan_details,
+                child=child,
                 url=reverse("ipam:prefix_address_map", kwargs={"pk": child.pk}),
                 start=start,
             )
