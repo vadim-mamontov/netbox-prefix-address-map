@@ -162,11 +162,11 @@
               {% for cell in row.cells %}
                 {% if cell.url %}
                   <a class="prefix-address-map-cell prefix-address-map-container-cell state-{{ cell.state }}" href="{{ cell.url }}" role="gridcell" style="width: {{ cell.width_percent }}%; height: 100%" data-address-map-tooltip data-tooltip-name="{{ cell.label }}" data-tooltip-info="{{ cell.details }}{% if cell.description %} · {{ cell.description }}{% endif %} · Location: {{ cell.location|default:'—' }}" aria-label="{{ cell.label }} · {{ cell.details }} · Location: {{ cell.location|default:'—' }}">
-                    <strong data-full-label="{{ cell.label }}" data-compact-label="{{ cell.compact_label }}">{{ cell.label }}</strong><span class="prefix-address-map-container-details">{{ cell.location|default:"—" }}{% if cell.vlan %} · {{ cell.vlan }}{% endif %}{% if cell.counts %} · {{ cell.counts }}{% endif %}</span>
+                    <strong data-full-label="{{ cell.label }}" data-compact-label="{{ cell.compact_label }}">{{ cell.label }}</strong><span class="prefix-address-map-container-details">{{ cell.location|default:"—" }}{% if cell.vlan %} · {{ cell.vlan }}{% endif %}{% if cell.counts %} · {{ cell.counts }}{% endif %}{% if cell.description %} · {{ cell.description }}{% endif %}</span>
                   </a>
                 {% else %}
                   <div class="prefix-address-map-cell prefix-address-map-container-cell state-{{ cell.state }}" role="gridcell" tabindex="0" style="width: {{ cell.width_percent }}%; height: 100%" data-address-map-tooltip data-tooltip-name="{{ cell.label }}" data-tooltip-info="{{ cell.details }}{% if cell.description %} · {{ cell.description }}{% endif %} · Location: {{ cell.location|default:'—' }}" aria-label="{{ cell.label }} · {{ cell.details }} · Location: {{ cell.location|default:'—' }}">
-                    <strong data-full-label="{{ cell.label }}" data-compact-label="{{ cell.compact_label }}">{{ cell.label }}</strong><span class="prefix-address-map-container-details">{{ cell.location|default:"—" }}{% if cell.vlan %} · {{ cell.vlan }}{% endif %}{% if cell.counts %} · {{ cell.counts }}{% endif %}</span>
+                    <strong data-full-label="{{ cell.label }}" data-compact-label="{{ cell.compact_label }}">{{ cell.label }}</strong><span class="prefix-address-map-container-details">{{ cell.location|default:"—" }}{% if cell.vlan %} · {{ cell.vlan }}{% endif %}{% if cell.counts %} · {{ cell.counts }}{% endif %}{% if cell.description %} · {{ cell.description }}{% endif %}</span>
                   </div>
                 {% endif %}
               {% endfor %}

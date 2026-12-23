@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.13
+
+- Show prefix descriptions in container cells when space allows.
+
+
+
 ## 0.3.12
 
 - Hide zero counts in container cells while retaining them in tooltips.
