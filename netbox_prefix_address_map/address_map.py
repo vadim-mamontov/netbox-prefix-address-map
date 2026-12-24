@@ -9,7 +9,8 @@ from django.contrib.contenttypes.models import ContentType
 from django.urls import reverse
 from django.urls.exceptions import NoReverseMatch
 
-from ipam.models import IPAddress
+from ipam.models import IPAddress, Prefix
+from utilities.querydict import prepare_cloned_fields
 
 
 IP_STATUS_STYLES = {
@@ -115,7 +116,7 @@ def _record_device_url(record):
         return ""
 
 
-def build_address_map(prefix, max_addresses=4096, min_prefix_length=None):
+def build_address_map(prefix, max_addresses=4096, min_prefix_length=None, user=None):
     """Return summary data and, when small enough, the address cells."""
     network = ipaddress.ip_network(str(prefix.prefix), strict=False)
     total_addresses = network.num_addresses
@@ -260,14 +261,42 @@ def build_address_map(prefix, max_addresses=4096, min_prefix_length=None):
                 }
             )
 
+        previous = None
+        clone_sources = set()
+        if user and user.has_perm("ipam.add_prefix"):
+            clone_sources = set(
+                Prefix.objects.restrict(user, "view")
+                .filter(pk__in=[child.pk for _, _, child in child_map])
+                .values_list("pk", flat=True)
+            )
+
+        def permitted_prefixes(action):
+            if not user or not user.has_perm(f"ipam.{action}_prefix"):
+                return set()
+            return set(
+                Prefix.objects.restrict(user, action)
+                .filter(pk__in=[child.pk for _, _, child in child_map])
+                .values_list("pk", flat=True)
+            )
+
+        editable = permitted_prefixes("change")
+        deletable = permitted_prefixes("delete")
+
         def append_free_prefixes(start, end):
             if start > end:
                 return
             for free_prefix in ipaddress.summarize_address_range(
-                ipaddress.ip_address(start),
-                ipaddress.ip_address(end),
+                type(network.network_address)(start),
+                type(network.network_address)(end),
             ):
                 block_size = free_prefix.num_addresses
+                clone_url = ""
+                if previous is not None and previous.pk in clone_sources:
+                    params = prepare_cloned_fields(previous)
+                    params.pop("prefix", None)
+                    if previous.mask_length >= free_prefix.prefixlen:
+                        params["prefix"] = f"{free_prefix.network_address}/{previous.mask_length}"
+                    clone_url = reverse("ipam:prefix_add") + "?" + params.urlencode()
                 append_container_row(
                     "available",
                     str(free_prefix),
@@ -277,6 +306,7 @@ def build_address_map(prefix, max_addresses=4096, min_prefix_length=None):
                     url=_prefix_add_url(prefix, free_prefix),
                     start=int(free_prefix.network_address),
                 )
+                container_rows[-1]["clone_url"] = clone_url
 
         for start, end, child in child_map:
             if cursor < start:
@@ -302,14 +332,24 @@ def build_address_map(prefix, max_addresses=4096, min_prefix_length=None):
                 url=reverse("ipam:prefix_address_map", kwargs={"pk": child.pk}),
                 start=start,
             )
+            cell = container_rows[-1]
+            if child.pk in clone_sources:
+                params = prepare_cloned_fields(child)
+                params["prefix"] = str(child.prefix)
+                cell["clone_url"] = reverse("ipam:prefix_add") + "?" + params.urlencode()
+            if child.pk in editable:
+                cell["edit_url"] = reverse("ipam:prefix_edit", kwargs={"pk": child.pk})
+            if child.pk in deletable:
+                cell["delete_url"] = reverse("ipam:prefix_delete", kwargs={"pk": child.pk})
+            previous = child
             cursor = end + 1
 
         if cursor <= network_end:
             append_free_prefixes(cursor, network_end)
 
         host_prefix_length = network.max_prefixlen
-        default_group_prefix = min(host_prefix_length - 1, network.prefixlen + 4)
-        valid_group_prefixes = list(range(network.prefixlen, host_prefix_length))
+        default_group_prefix = host_prefix_length - (min(cell["block_size"] for cell in container_rows).bit_length() - 1)
+        valid_group_prefixes = list(range(network.prefixlen, host_prefix_length + 1))
         try:
             selected_group_prefix = int(min_prefix_length)
         except (TypeError, ValueError):
@@ -327,7 +367,7 @@ def build_address_map(prefix, max_addresses=4096, min_prefix_length=None):
             cell_prefixlen = host_prefix_length - int(math.log2(cell["block_size"]))
             if cell_prefixlen <= selected_group_prefix:
                 cell["width_percent"] = 100
-                cell["height_px"] = line_height_px * (1 << (selected_group_prefix - cell_prefixlen))
+                cell["height_px"] = line_height_px * (1 << min(12, selected_group_prefix - cell_prefixlen))
                 standalone.append((cell["start"], {"cells": [cell], "height_px": cell["height_px"]}))
             else:
                 bucket_start = int(network.network_address) + (

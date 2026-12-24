@@ -1,10 +1,19 @@
 # Changelog
 
+## 0.3.15
+
+- Right-click an allocated prefix to clone, edit, or open the deletion confirmation page. Actions respect NetBox permissions.
+- Include the navigation script in the Docker image.
+
+## 0.3.14
+
+- Open Address Map first and keep the original Prefix tab accessible.
+- Prefill the CIDR when cloning. Add Clone Previous Prefix to free blocks.
+- Remember Group Below per container in the session and default to the smallest block.
+
 ## 0.3.13
 
 - Show prefix descriptions in container cells when space allows.
-
-
 
 ## 0.3.12
 

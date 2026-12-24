@@ -94,6 +94,11 @@ class PrefixAddressMapView(generic.ObjectView):
             "netbox_prefix_address_map",
             "max_map_addresses",
         ) or 4096
+        key = f"prefix_map_group_{instance.pk}"
+        selection = request.GET.get("min_prefix_length", request.session.get(key))
+        if "min_prefix_length" in request.GET and selection.isdecimal() and len(selection) <= 3:
+            if instance.mask_length <= int(selection) <= (32 if instance.family == 4 else 128):
+                request.session[key] = selection
         return {
             "object": instance,
             "tab": self.tab,
@@ -101,7 +106,8 @@ class PrefixAddressMapView(generic.ObjectView):
             "address_map": build_address_map(
                 instance,
                 max_addresses=max_addresses,
-                min_prefix_length=request.GET.get("min_prefix_length"),
+                min_prefix_length=selection,
+                user=request.user,
             ),
             "netbox_version": settings.VERSION,
         }

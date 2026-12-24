@@ -54,9 +54,20 @@
     contextMenu = document.createElement("div");
     contextMenu.className = "prefix-address-map-context-menu";
     contextMenu.setAttribute("role", "menu");
-    contextMenu.setAttribute("aria-label", "IP address actions");
-    addMenuItem("Edit IP", cell.dataset.editUrl);
-    addMenuItem("Open device in new tab", cell.dataset.deviceUrl, true);
+    hideTooltip();
+    if (cell.hasAttribute("data-prefix-context-menu")) {
+      contextMenu.setAttribute("aria-label", "Prefix actions");
+      addMenuItem("Clone", cell.dataset.cloneUrl);
+      addMenuItem("Edit", cell.dataset.editUrl);
+      addMenuItem("Delete", cell.dataset.deleteUrl);
+    } else if (cell.hasAttribute("data-clone-url")) {
+      contextMenu.setAttribute("aria-label", "Prefix actions");
+      addMenuItem("Clone Previous Prefix", cell.dataset.cloneUrl);
+    } else {
+      contextMenu.setAttribute("aria-label", "IP address actions");
+      addMenuItem("Edit IP", cell.dataset.editUrl);
+      addMenuItem("Open device in new tab", cell.dataset.deviceUrl, true);
+    }
     contextMenu.addEventListener("click", (event) => {
       if (event.target.closest("a[href]")) closeMenu();
     });
@@ -94,7 +105,7 @@
   }
 
   document.addEventListener("contextmenu", (event) => {
-    const cell = event.target.closest("[data-ip-context-menu]");
+    const cell = event.target.closest("[data-ip-context-menu], [data-clone-url]");
     if (!cell) return;
     event.preventDefault();
     showMenu(cell, event.clientX, event.clientY);
