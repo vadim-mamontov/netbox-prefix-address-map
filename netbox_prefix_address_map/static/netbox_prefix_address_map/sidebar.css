@@ -1,0 +1,18 @@
+.pam-nav-toggle { display: none; }
+@media screen and (min-width: 992px) {
+  aside.navbar-vertical .pam-nav-toggle {
+    display: inline-flex; position: absolute; top: .65rem; right: .4rem;
+    width: 2rem; height: 2rem; padding: 0; z-index: 2; align-items: center; justify-content: center;
+  }
+  body.pam-mini { --tblr-navbar-width: 56px; }
+  body.pam-mini aside.navbar-vertical { width: 56px !important; min-width: 56px !important; }
+  body.pam-mini aside.navbar-vertical ~ :is(header.navbar, .page-wrapper, .navbar-horizontal) { margin-left: 56px !important; }
+  body.pam-mini aside.navbar-vertical .container-fluid { padding-inline: 0; }
+  body.pam-mini aside.navbar-vertical .navbar-brand { visibility: hidden; height: 3rem; width: 100%; overflow: hidden; }
+  body.pam-mini aside.navbar-vertical .pam-nav-toggle { right: 12px; }
+  body.pam-mini #sidebar-menu :is(.nav-link-title, .dropdown-menu),
+  body.pam-mini #sidebar-menu > .text-muted,
+  body.pam-mini #sidebar-menu .dropdown-toggle::after { display: none !important; }
+  body.pam-mini #sidebar-menu .nav-link { justify-content: center; padding-inline: 0; margin-inline: 0; width: 100%; }
+  body.pam-mini #sidebar-menu .nav-link-icon { margin: 0; font-size: 1.2rem; }
+}

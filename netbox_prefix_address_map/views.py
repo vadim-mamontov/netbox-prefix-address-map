@@ -3,18 +3,19 @@ import ipaddress
 from django.conf import settings
 from django.urls import reverse
 
-from ipam.models import Prefix
+from ipam.models import IPAddress, Prefix
 from netbox.plugins import get_plugin_config
 from netbox.views import generic
 from utilities.views import ViewTab, register_model_view
 
-from .address_map import build_address_map
+from .address_map import build_address_map, build_container_rows
 
 
 def _build_prefix_tree(current_prefix, user):
     """Build a containment tree for all prefixes, grouped by VRF and family."""
+    selected_id = current_prefix.pk if current_prefix else None
     groups = {}
-    prefixes = Prefix.objects.restrict(user, "view").select_related("vrf")
+    prefixes = Prefix.objects.restrict(user, "view").select_related("vrf", "_site", "vlan")
     for prefix in prefixes:
         network = ipaddress.ip_network(str(prefix.prefix), strict=False)
         key = (prefix.vrf_id, network.version)
@@ -23,14 +24,20 @@ def _build_prefix_tree(current_prefix, user):
             {
                 "label": f"IPv{network.version} · {prefix.vrf.name if prefix.vrf_id else 'Global'}",
                 "roots": [],
+                "key": f"group_{network.version}_{prefix.vrf_id or 0}",
+                "family": network.version,
+                "vrf": prefix.vrf_id,
                 "nodes": [],
             },
         )
         group["nodes"].append(
             {
                 "id": prefix.pk,
+                "instance": prefix,
                 "prefix": str(network),
                 "description": prefix.description or "",
+                "site": prefix._site,
+                "vlan": f"VLAN {prefix.vlan.vid} · {prefix.vlan.name}" if prefix.vlan_id else "",
                 "network": network,
             }
         )
@@ -44,16 +51,21 @@ def _build_prefix_tree(current_prefix, user):
         )
         for node in nodes:
             network = node["network"]
-            while stack and int(stack[-1]["network"].broadcast_address) < int(network.broadcast_address):
+            while stack and (network == stack[-1]["network"] or not network.subnet_of(stack[-1]["network"])):
                 stack.pop()
             node.update(
                 {
                     "url": reverse("ipam:prefix_address_map", kwargs={"pk": node["id"]}),
-                    "selected": node["id"] == current_prefix.pk,
+                    "selected": node["id"] == selected_id,
                     "children": [],
-                    "contains_selected": node["id"] == current_prefix.pk,
+                    "contains_selected": node["id"] == selected_id,
                 }
             )
+            site = node["site"]
+            if site and (not stack or site != stack[-1]["site"]):
+                node["info"] = site.name
+            else:
+                node["info"] = " · ".join(filter(None, (node["description"], node["vlan"])))
             if stack:
                 stack[-1]["children"].append(node)
             else:
@@ -111,3 +123,30 @@ class PrefixAddressMapView(generic.ObjectView):
             ),
             "netbox_version": settings.VERSION,
         }
+
+def root_map_context(request):
+    groups = _build_prefix_tree(None, request.user)
+    hosts = {(g["family"], g["vrf"]): [] for g in groups}
+    addresses = IPAddress.objects.restrict(request.user, "view").order_by()
+    for vrf, address in addresses.values_list("vrf_id", "address").iterator():
+        key = (address.version, vrf)
+        if key in hosts:
+            hosts[key].append(int(address.ip))
+
+    for group in groups:
+        family = group["family"]
+        network = ipaddress.ip_network("0.0.0.0/0" if family == 4 else "::/0")
+        blocks = []
+        for node in group["roots"]:
+            child = node["instance"]
+            blocks.append((child.prefix.first, child.prefix.last, child))
+        key = group["key"]
+        session_key = "pam_root_" + key
+        selection = request.GET.get(key, request.session.get(session_key))
+        rows, options, selected = build_container_rows(
+            None, network, blocks, sorted(hosts[family, group["vrf"]]), selection, request.user
+        )
+        if key in request.GET:
+            request.session[session_key] = selected
+        group.update(container_rows=rows, group_prefix_options=options, selected_group_prefix=selected)
+    return {"prefix_tree": groups}

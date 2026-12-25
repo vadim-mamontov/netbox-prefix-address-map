@@ -1,0 +1,18 @@
+{% load l10n %}
+{% localize off %}
+            {% for row in address_map.container_rows %}
+              <div class="prefix-address-map-container-row" role="row" style="height: {{ row.height_px }}px">
+              {% for cell in row.cells %}
+                {% if cell.url %}
+                  <a class="prefix-address-map-cell prefix-address-map-container-cell state-{{ cell.state }}" href="{{ cell.url }}" {% if cell.state == "available" and perms.ipam.add_prefix %}data-clone-url="{{ cell.clone_url }}"{% elif cell.state == "subnet" %}data-prefix-context-menu data-clone-url="{{ cell.clone_url }}" data-edit-url="{{ cell.edit_url }}" data-delete-url="{{ cell.delete_url }}"{% endif %} role="gridcell" style="width: {{ cell.width_percent }}%; height: 100%; margin-inline-start: {{ cell.offset|default:0 }}%" data-address-map-tooltip data-tooltip-name="{{ cell.label }}" data-tooltip-info="{{ cell.details }}{% if cell.description %} · {{ cell.description }}{% endif %} · Location: {{ cell.location|default:'—' }}" aria-label="{{ cell.label }} · {{ cell.details }} · Location: {{ cell.location|default:'—' }}">
+                    <strong data-full-label="{{ cell.label }}" data-compact-label="{{ cell.compact_label }}">{{ cell.label }}</strong><span class="prefix-address-map-container-details">{{ cell.location|default:"—" }}{% if cell.vlan %} · {{ cell.vlan }}{% endif %}{% if cell.counts %} · {{ cell.counts }}{% endif %}{% if cell.description %} · {{ cell.description }}{% endif %}</span>
+                  </a>
+                {% else %}
+                  <div class="prefix-address-map-cell prefix-address-map-container-cell state-{{ cell.state }}" role="gridcell" tabindex="0" style="width: {{ cell.width_percent }}%; height: 100%; margin-inline-start: {{ cell.offset|default:0 }}%" data-address-map-tooltip data-tooltip-name="{{ cell.label }}" data-tooltip-info="{{ cell.details }}{% if cell.description %} · {{ cell.description }}{% endif %} · Location: {{ cell.location|default:'—' }}" aria-label="{{ cell.label }} · {{ cell.details }} · Location: {{ cell.location|default:'—' }}">
+                    <strong data-full-label="{{ cell.label }}" data-compact-label="{{ cell.compact_label }}">{{ cell.label }}</strong><span class="prefix-address-map-container-details">{{ cell.location|default:"—" }}{% if cell.vlan %} · {{ cell.vlan }}{% endif %}{% if cell.counts %} · {{ cell.counts }}{% endif %}{% if cell.description %} · {{ cell.description }}{% endif %}</span>
+                  </div>
+                {% endif %}
+              {% endfor %}
+              </div>
+            {% endfor %}
+{% endlocalize %}

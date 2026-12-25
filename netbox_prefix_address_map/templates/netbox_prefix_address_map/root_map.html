@@ -1,0 +1,47 @@
+{% extends 'generic/_base.html' %}
+{% load static humanize %}
+
+{% block head %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'netbox_prefix_address_map/address-map.css' %}?v=0.3.19">
+  <script defer src="{% static 'netbox_prefix_address_map/address-map.js' %}?v=0.3.19"></script>
+  {% include 'netbox_prefix_address_map/tree_layout.html' %}
+{% endblock head %}
+
+{% block title %}Prefixes{% endblock %}
+{% block controls %}
+  <a class="btn btn-outline-secondary" href="{% url 'ipam:prefix_list' %}?view=list">Prefix list</a>
+  {% if perms.ipam.add_prefix %}<a class="btn btn-primary" href="{% url 'ipam:prefix_add' %}">Add prefix</a>{% endif %}
+{% endblock %}
+{% block content %}
+<div class="pam-area">
+<div class="pam-layout">
+  {% include 'netbox_prefix_address_map/tree_column.html' %}
+  <div class="pam-content">
+    {% for group in prefix_tree %}
+      <section class="card prefix-address-map-card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <strong>Address map · {{ group.label }}</strong>
+          <form method="get" class="d-flex align-items-center gap-2">
+            <label for="{{ group.key }}" class="small text-muted text-nowrap">Group below</label>
+            <select id="{{ group.key }}" name="{{ group.key }}" class="form-select form-select-sm" onchange="this.form.requestSubmit()">
+              {% for length in group.group_prefix_options %}
+                <option value="{{ length }}"{% if length == group.selected_group_prefix %} selected{% endif %}>/{{ length }}</option>
+              {% endfor %}
+            </select>
+          </form>
+        </div>
+        <div class="card-body">
+          <div class="prefix-address-map-legend">
+            <span><i class="prefix-address-map-swatch state-subnet"></i>Top-level prefixes ({{ group.roots|length }})</span>
+          </div>
+          <div class="prefix-address-map-grid prefix-address-map-container-grid" role="grid" aria-label="{{ group.label }}">
+            {% include 'netbox_prefix_address_map/container_rows.html' with address_map=group %}
+          </div>
+        </div>
+      </section>
+    {% empty %}<p>No visible prefixes.</p>{% endfor %}
+  </div>
+</div>
+</div>
+{% endblock content %}

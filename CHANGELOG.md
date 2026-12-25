@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.3.19
+
+- Package tree layout styles with the page templates. The tree sits beside the map when at least 640 CSS pixels are available and stacks above it on narrower pages.
+
+## 0.3.18
+
+- Use container rows on the root map, with independent grouping by VRF and address family, tooltips and prefix actions.
+
+## 0.3.17
+
+- Collapse the desktop tree into a vertical strip and open the root address map from IPAM → Prefixes.
+
+## 0.3.16
+
+- Add a resizable tree with Site, VLAN and description labels, saved widths, and an icon-only NetBox sidebar option.
+
 ## 0.3.15
 
 - Right-click an allocated prefix to clone, edit, or open the deletion confirmation page. Actions respect NetBox permissions.

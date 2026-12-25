@@ -1,14 +1,19 @@
 # NetBox Prefix Address Map
 
-Version **0.3.15** adds an **Address Map** tab to NetBox Prefix pages. It shows address usage as colored cells, or renders contained prefixes as proportional blocks when a prefix is used as a container.
+Version **0.3.19** adds an **Address Map** tab to NetBox Prefix pages. It shows address usage as colored cells, or renders contained prefixes as proportional blocks when a prefix is used as a container.
 
 See [COMPATIBILITY.md](COMPATIBILITY.md) for the version matrix and [CHANGELOG.md](CHANGELOG.md) for release notes.
 
 ## Features
 
+- Open **IPAM → Prefixes** to browse top-level allocations by VRF and address family. **Prefix list** opens the standard table. The overview omits unallocated gaps and caps block height at 16 rows.
+- Drag the tree divider or focus it and use the arrow keys. The browser remembers the width in a cookie. Click **Prefix tree** to collapse it. With less than 640 CSS pixels of available space, the tree sits above the map.
+- Tree entries show the Site. When a child shares its parent’s Site or lacks a Site, the tree shows its description and VLAN when available.
+- Use the button beside the NetBox logo to switch between the full desktop sidebar and icons. This browser preference applies across NetBox pages.
+
 - Summary statistics: total, used or allocated, free or unallocated, utilization, usable range, network, netmask, and broadcast.
 - Prefix details: description, scope/location, and VLAN.
-- A collapsed-by-default prefix tree above the details, grouped by IP family and VRF. The selected prefix is highlighted, its branch is expanded when the tree is opened, and entries link to their Address Map. The tree includes prefixes the current user is allowed to view.
+- A resizable prefix tree beside the map, grouped by IP family and VRF. The selected prefix is highlighted, its branch is expanded when the tree is opened, and entries link to their Address Map. The tree includes prefixes the current user is allowed to view.
 - Responsive address-cell columns adapt to map width, keeping labels readable without oversized cells. State colors for free, device-assigned, DNS-only, DHCP, SLAAC, reserved, deprecated, child subnet, and address range. Prefixes broader than `/24` use enough dotted trailing octets to make each cell label unique (for example, `0.0` through `1.255` in a `/23`).
 - Click a used IP to edit it. Right-click a used IP for **Edit IP** and **Open device in new tab** actions. The device action is disabled when no device is assigned.
 - Assigned device names are ellipsized in cells. For IPs without a device assignment, a DNS name is shown as its host label in magenta. Hover or keyboard-focus the cell to see the full device or DNS name and address details.
@@ -22,7 +27,7 @@ See [COMPATIBILITY.md](COMPATIBILITY.md) for the version matrix and [CHANGELOG.m
 
 ## Screenshots
 
-The screenshots below show the plugin running against a sample NetBox database.
+These screenshots show an earlier layout with sample data. The current version places the tree beside the map on wider screens.
 
 ### Address map
 
@@ -105,14 +110,14 @@ This is for the standard NetBox release-archive or Git installation under `/opt/
 
    ```shell
    sudo install -d -m 0755 /opt/netbox/plugins/wheels
-   sudo install -m 0644 netbox_prefix_address_map-0.3.15-py3-none-any.whl \
+   sudo install -m 0644 netbox_prefix_address_map-0.3.19-py3-none-any.whl \
        /opt/netbox/plugins/wheels/
    ```
 
 2. Add this wheel path on its own line in `/opt/netbox/local_requirements.txt`:
 
    ```text
-   /opt/netbox/plugins/wheels/netbox_prefix_address_map-0.3.15-py3-none-any.whl
+   /opt/netbox/plugins/wheels/netbox_prefix_address_map-0.3.19-py3-none-any.whl
    ```
 
    Keep the existing requirements. NetBox's upgrade script reinstalls packages from this file when it rebuilds the virtual environment.
@@ -149,6 +154,15 @@ This is for the standard NetBox release-archive or Git installation under `/opt/
    ```
 
 If NetBox is installed using a different root or the newer Python-package installation method, use that installation's configured virtual environment, configuration path, and upgrade command. Keep the wheel path in the requirements source used to rebuild that environment.
+
+### Refresh static files after a manual wheel upgrade
+
+For a standard native installation, run the following commands and reload the browser. The layout ships in the templates. The resize controls, navigation and map styling also require current static assets.
+
+```shell
+sudo /opt/netbox/venv/bin/python /opt/netbox/netbox/manage.py collectstatic --no-input
+sudo systemctl restart netbox netbox-rq
+```
 
 ## Use and permissions
 

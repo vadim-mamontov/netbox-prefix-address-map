@@ -3,11 +3,16 @@
 
 {% block head %}
   {{ block.super }}
-  <link rel="stylesheet" href="{% static 'netbox_prefix_address_map/address-map.css' %}?v=0.3.10">
-  <script defer src="{% static 'netbox_prefix_address_map/address-map.js' %}?v=0.3.15"></script>
+  <link rel="stylesheet" href="{% static 'netbox_prefix_address_map/address-map.css' %}?v=0.3.19">
+  <script defer src="{% static 'netbox_prefix_address_map/address-map.js' %}?v=0.3.19"></script>
+  {% include 'netbox_prefix_address_map/tree_layout.html' %}
 {% endblock head %}
 
 {% block content %}
+<div class="pam-area">
+<div class="pam-layout">
+  {% include 'netbox_prefix_address_map/tree_column.html' %}
+  <div class="pam-content">
   <div class="row prefix-address-map-summary">
     <div class="col-md-3 col-sm-6">
       <div class="card prefix-address-map-stat">
@@ -52,27 +57,6 @@
       </div>
     </div>
   </div>
-
-  <details class="card prefix-address-map-tree">
-    <summary class="card-header">
-      <svg class="prefix-address-map-tree-caption-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 3v5M10 8H5v4M10 8h5v4"/><circle cx="10" cy="3" r="1.7"/><circle cx="5" cy="13" r="1.7"/><circle cx="15" cy="13" r="1.7"/></svg>
-      Prefix tree <span class="text-muted small">({{ prefix_tree|length }} address family / VRF groups)</span>
-    </summary>
-    <div class="card-body">
-      {% if prefix_tree %}
-        <div class="prefix-address-map-tree-groups">
-          {% for group in prefix_tree %}
-            <section class="prefix-address-map-tree-group" aria-label="{{ group.label }}">
-              <h3>{{ group.label }}</h3>
-              {% include 'netbox_prefix_address_map/prefix_tree_nodes.html' with nodes=group.roots only %}
-            </section>
-          {% endfor %}
-        </div>
-      {% else %}
-        <span class="text-muted">No prefixes found.</span>
-      {% endif %}
-    </div>
-  </details>
 
   <div class="card prefix-address-map-details">
     <div class="card-header"><strong>Prefix details</strong></div>
@@ -157,21 +141,7 @@
         </div>
         <div class="prefix-address-map-grid{% if address_map.container_map %} prefix-address-map-container-grid{% endif %}" role="grid" aria-label="Addresses in {{ address_map.network }}">
           {% if address_map.container_map %}
-            {% for row in address_map.container_rows %}
-              <div class="prefix-address-map-container-row" role="row" style="height: {{ row.height_px }}px">
-              {% for cell in row.cells %}
-                {% if cell.url %}
-                  <a class="prefix-address-map-cell prefix-address-map-container-cell state-{{ cell.state }}" href="{{ cell.url }}" {% if cell.state == "available" and perms.ipam.add_prefix %}data-clone-url="{{ cell.clone_url }}"{% elif cell.state == "subnet" %}data-prefix-context-menu data-clone-url="{{ cell.clone_url }}" data-edit-url="{{ cell.edit_url }}" data-delete-url="{{ cell.delete_url }}"{% endif %} role="gridcell" style="width: {{ cell.width_percent }}%; height: 100%" data-address-map-tooltip data-tooltip-name="{{ cell.label }}" data-tooltip-info="{{ cell.details }}{% if cell.description %} · {{ cell.description }}{% endif %} · Location: {{ cell.location|default:'—' }}" aria-label="{{ cell.label }} · {{ cell.details }} · Location: {{ cell.location|default:'—' }}">
-                    <strong data-full-label="{{ cell.label }}" data-compact-label="{{ cell.compact_label }}">{{ cell.label }}</strong><span class="prefix-address-map-container-details">{{ cell.location|default:"—" }}{% if cell.vlan %} · {{ cell.vlan }}{% endif %}{% if cell.counts %} · {{ cell.counts }}{% endif %}{% if cell.description %} · {{ cell.description }}{% endif %}</span>
-                  </a>
-                {% else %}
-                  <div class="prefix-address-map-cell prefix-address-map-container-cell state-{{ cell.state }}" role="gridcell" tabindex="0" style="width: {{ cell.width_percent }}%; height: 100%" data-address-map-tooltip data-tooltip-name="{{ cell.label }}" data-tooltip-info="{{ cell.details }}{% if cell.description %} · {{ cell.description }}{% endif %} · Location: {{ cell.location|default:'—' }}" aria-label="{{ cell.label }} · {{ cell.details }} · Location: {{ cell.location|default:'—' }}">
-                    <strong data-full-label="{{ cell.label }}" data-compact-label="{{ cell.compact_label }}">{{ cell.label }}</strong><span class="prefix-address-map-container-details">{{ cell.location|default:"—" }}{% if cell.vlan %} · {{ cell.vlan }}{% endif %}{% if cell.counts %} · {{ cell.counts }}{% endif %}{% if cell.description %} · {{ cell.description }}{% endif %}</span>
-                  </div>
-                {% endif %}
-              {% endfor %}
-              </div>
-            {% endfor %}
+            {% include 'netbox_prefix_address_map/container_rows.html' %}
           {% else %}
             {% for row in address_map.rows %}
               {% for cell in row %}
@@ -202,4 +172,7 @@
       {% endif %}
     </div>
   </div>
+  </div>
+</div>
+</div>
 {% endblock content %}

@@ -173,3 +173,54 @@
   }
 })();
 
+(() => {
+  const layout = document.querySelector(".pam-layout");
+  if (!layout) return;
+  const tree = layout.querySelector("#pam-tree");
+  const divider = layout.querySelector(".pam-divider");
+  const cookie = document.cookie.split("; ").find(item => item.startsWith("pam_tree_width="));
+  let preferred = Number(cookie?.split("=")[1]) || 300;
+  let width;
+  function resize(value) {
+    const max = Math.max(180, layout.clientWidth - 434);
+    width = Math.round(Math.max(180, Math.min(value, max)));
+    layout.style.setProperty("--pam-width", width + "px");
+    divider.setAttribute("aria-valuemin", 180);
+    divider.setAttribute("aria-valuemax", max);
+    divider.setAttribute("aria-valuenow", width);
+  }
+  function save() {
+    preferred = width;
+    document.cookie = "pam_tree_width=" + width + "; Max-Age=31536000; Path=/; SameSite=Lax";
+  }
+  divider.addEventListener("pointerdown", event => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    divider.setPointerCapture(event.pointerId);
+  });
+  divider.addEventListener("pointermove", event => {
+    if (divider.hasPointerCapture(event.pointerId))
+      resize(event.clientX - layout.getBoundingClientRect().left - divider.offsetWidth / 2);
+  });
+  divider.addEventListener("pointerup", event => {
+    if (divider.hasPointerCapture(event.pointerId)) save();
+  });
+  divider.addEventListener("keydown", event => {
+    if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+    event.preventDefault();
+    resize(width + (event.key === "ArrowLeft" ? -16 : 16));
+    save();
+  });
+  resize(preferred);
+  let lastWidth = layout.clientWidth;
+  new ResizeObserver(() => {
+    if (layout.clientWidth !== lastWidth) {
+      lastWidth = layout.clientWidth;
+      resize(preferred);
+    }
+  }).observe(layout);
+  const current = tree.querySelector(".is-current");
+  const pane = tree.querySelector(".card-body");
+  if (current) pane.scrollTop += current.getBoundingClientRect().top - pane.getBoundingClientRect().top - pane.clientHeight / 2;
+  if (layout.clientWidth < 640) tree.open = false;
+})();

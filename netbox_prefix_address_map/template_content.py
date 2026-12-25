@@ -8,4 +8,9 @@ class PrefixNavigation(PluginTemplateExtension):
         return self.render("netbox_prefix_address_map/navigation.html")
 
 
-template_extensions = [PrefixNavigation]
+class SidebarControls(PluginTemplateExtension):
+    def head(self):
+        return self.render("netbox_prefix_address_map/sidebar.html")
+
+
+template_extensions = [PrefixNavigation, SidebarControls]
