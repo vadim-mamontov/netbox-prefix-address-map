@@ -4,11 +4,11 @@
       Prefix tree
     </summary>
     {% if prefix_tree %}
-      <div class="pam-tree-search">
-        <input type="search" class="form-control form-control-sm" placeholder="Search prefixes…"
+      <div class="pam-prefix-search">
+        <input type="search" disabled class="form-control form-control-sm" placeholder="Search prefixes…"
                aria-label="Search prefixes, sites, descriptions and VLANs" aria-controls="pam-tree-results"
                autocomplete="off" spellcheck="false">
-        <div role="status" class="small text-muted"></div>
+        <div role="status" class="small text-muted">Waiting for tree search script…</div>
       </div>
     {% endif %}
     <div class="card-body" id="pam-tree-results">

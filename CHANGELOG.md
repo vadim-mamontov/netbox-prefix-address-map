@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.24
+
+- Load prefix tree search from a separate, versioned script on root and subnet maps. An older cached map script can no longer prevent search from starting.
+- Keep the field disabled and display a loading message until search is ready.
+
 ## 0.3.23
 
 - Search the prefix tree on root and subnet maps. The tree expands matching branches, highlights results and shows a count without navigating away from the current map.

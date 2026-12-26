@@ -3,8 +3,9 @@
 
 {% block head %}
   {{ block.super }}
-  <link rel="stylesheet" href="{% static 'netbox_prefix_address_map/address-map.css' %}?v=0.3.23">
-  <script defer src="{% static 'netbox_prefix_address_map/address-map.js' %}?v=0.3.23"></script>
+  <link rel="stylesheet" href="{% static 'netbox_prefix_address_map/address-map.css' %}?v=0.3.24">
+  <script defer src="{% static 'netbox_prefix_address_map/tree-search-0.3.24.js' %}?v=0.3.24"></script>
+  <script defer src="{% static 'netbox_prefix_address_map/address-map.js' %}?v=0.3.24"></script>
   {% include 'netbox_prefix_address_map/tree_layout.html' %}
 <style>
 .prefix-address-map-ip-cell:has(> .pam-led) {
