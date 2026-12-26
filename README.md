@@ -1,6 +1,6 @@
 # NetBox Prefix Address Map
 
-Version **0.3.20** adds an **Address Map** tab to NetBox Prefix pages. It shows address usage as colored cells, or renders contained prefixes as proportional blocks when a prefix is used as a container.
+Version **0.3.22** adds an **Address Map** tab to NetBox Prefix pages. It shows address usage as colored cells, or renders contained prefixes as proportional blocks when a prefix is used as a container.
 
 See [COMPATIBILITY.md](COMPATIBILITY.md) for the version matrix and [CHANGELOG.md](CHANGELOG.md) for release notes.
 
@@ -110,14 +110,14 @@ This is for the standard NetBox release-archive or Git installation under `/opt/
 
    ```shell
    sudo install -d -m 0755 /opt/netbox/plugins/wheels
-   sudo install -m 0644 netbox_prefix_address_map-0.3.20-py3-none-any.whl \
+   sudo install -m 0644 netbox_prefix_address_map-0.3.22-py3-none-any.whl \
        /opt/netbox/plugins/wheels/
    ```
 
 2. Add this wheel path on its own line in `/opt/netbox/local_requirements.txt`:
 
    ```text
-   /opt/netbox/plugins/wheels/netbox_prefix_address_map-0.3.20-py3-none-any.whl
+   /opt/netbox/plugins/wheels/netbox_prefix_address_map-0.3.22-py3-none-any.whl
    ```
 
    Keep the existing requirements. NetBox's upgrade script reinstalls packages from this file when it rebuilds the virtual environment.
@@ -172,10 +172,12 @@ Opening a prefix takes you to **Address Map**. Select **Prefix** for the standar
 
 For Docker, rebuild the custom image with the new plugin source and deploy it to every NetBox application service. For a native installation, install the new wheel under a versioned filename, update its line in `local_requirements.txt`, and run the NetBox upgrade procedure. To remove the plugin, remove it from `PLUGINS`, remove its package requirement, and rebuild/restart using the normal procedure.
 
+## Optional Zabbix indicators
+
+With netbox-zabbix-connector installed, linked device IPs show polling status at page load and every 60 seconds without reloading the map. Green means available, red indicates a failed interface or ICMP check, amber means monitoring is disabled and gray means unknown. Hover or focus the cell for the matching host. Only checks for that IP contribute to the LED. If both main and dependent hosts match, the dependent takes precedence. Unmatched addresses have no LED. Viewing indicators requires access to the device and Zabbix server.
+
+For missing LEDs, open the subnet Address Map URL with `?zabbix=status` as the query string while signed in. The JSON response lists IP record IDs and states or a reason for missing indicators. Check the IP assignment to a physical device interface, server visibility and the connector's ZabbixDeviceLink model. For connector_lookup_failed, check NetBox logs for "Zabbix connector lookup failed". After installing the wheel into the active NetBox virtual environment, run collectstatic and restart NetBox and its workers.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
-
-### Optional Zabbix indicators
-
-With netbox-zabbix-connector installed, linked device IPs show polling status at page load. Green means available, red indicates a failed interface or ICMP check, amber means monitoring is disabled and gray means unknown. Hover or focus the cell for individual host results. For multiple links the priority is red, gray, green, then amber. Viewing indicators requires access to the device and Zabbix server.

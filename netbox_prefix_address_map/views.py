@@ -1,7 +1,12 @@
 import ipaddress
 
+from django.apps import apps
 from django.conf import settings
 from django.urls import reverse
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404
+from django.views.decorators.cache import never_cache
+from django.utils.decorators import method_decorator
 
 from ipam.models import IPAddress, Prefix
 from netbox.plugins import get_plugin_config
@@ -101,6 +106,26 @@ class PrefixAddressMapView(generic.ObjectView):
         permission="ipam.view_prefix",
     )
 
+    def get(self, request, *args, **kwargs):
+        if request.GET.get("zabbix") == "status":
+            return self.zabbix_status(request, kwargs["pk"])
+        return super().get(request, *args, **kwargs)
+
+    @method_decorator(never_cache)
+    def zabbix_status(self, request, pk):
+        from .zabbix import ip_statuses
+
+        prefix = get_object_or_404(Prefix.objects.restrict(request.user, "view"), pk=pk)
+        limit = get_plugin_config("netbox_prefix_address_map", "max_map_addresses") or 4096
+        if ipaddress.ip_network(str(prefix.prefix)).num_addresses > limit:
+            return JsonResponse({"error": "map_limit"}, status=400)
+        records = list(prefix.get_child_ips().restrict(request.user, "view").only(
+            "address", "assigned_object_type", "assigned_object_id"
+        ))
+        data = {}
+        data["statuses"] = ip_statuses(records, request.user, data)
+        return JsonResponse(data)
+
     def get_extra_context(self, request, instance):
         max_addresses = get_plugin_config(
             "netbox_prefix_address_map",
@@ -113,6 +138,7 @@ class PrefixAddressMapView(generic.ObjectView):
                 request.session[key] = selection
         return {
             "object": instance,
+            "poll_zabbix": apps.is_installed("netbox_zabbix_connector") and request.user.has_perm("netbox_zabbix_connector.view_zabbixserver"),
             "tab": self.tab,
             "prefix_tree": _build_prefix_tree(instance, request.user),
             "address_map": build_address_map(

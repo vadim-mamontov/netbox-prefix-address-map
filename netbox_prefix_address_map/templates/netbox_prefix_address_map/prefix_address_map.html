@@ -3,9 +3,31 @@
 
 {% block head %}
   {{ block.super }}
-  <link rel="stylesheet" href="{% static 'netbox_prefix_address_map/address-map.css' %}?v=0.3.20-led2">
-  <script defer src="{% static 'netbox_prefix_address_map/address-map.js' %}?v=0.3.20-led2"></script>
+  <link rel="stylesheet" href="{% static 'netbox_prefix_address_map/address-map.css' %}?v=0.3.22">
+  <script defer src="{% static 'netbox_prefix_address_map/address-map.js' %}?v=0.3.22"></script>
   {% include 'netbox_prefix_address_map/tree_layout.html' %}
+<style>
+.prefix-address-map-ip-cell:has(> .pam-led) {
+  position: relative;
+  padding-inline: 22px;
+}
+
+.prefix-address-map-ip-cell .pam-led {
+  position: absolute;
+  right: 7px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 33% 27%, white, transparent 38%), var(--pam-light, #a7afba);
+  box-shadow: 0 0 0 1px #17202a, 0 0 0 2px #ffffffaa, inset 0 -2px 3px #0004;
+}
+.pam-led-available { --pam-light: #31ff64; }
+.pam-led-unreachable { --pam-light: #ff1728; }
+.pam-led-disabled { --pam-light: #ffc107; }
+</style>
 {% endblock head %}
 
 {% block content %}
@@ -139,20 +161,20 @@
           <span><i class="prefix-address-map-swatch state-subnet"></i>Child subnet</span>
           <span><i class="prefix-address-map-swatch state-range"></i>Address range</span>
         </div>
-        <div class="prefix-address-map-grid{% if address_map.container_map %} prefix-address-map-container-grid{% endif %}" role="grid" aria-label="Addresses in {{ address_map.network }}">
+        <div class="prefix-address-map-grid{% if address_map.container_map %} prefix-address-map-container-grid{% endif %}" {% if poll_zabbix and not address_map.container_map %}data-zabbix-url="{% url 'ipam:prefix_address_map' pk=object.pk %}?zabbix=status"{% endif %} role="grid" aria-label="Addresses in {{ address_map.network }}">
           {% if address_map.container_map %}
             {% include 'netbox_prefix_address_map/container_rows.html' %}
           {% else %}
             {% for row in address_map.rows %}
               {% for cell in row %}
                 {% if cell.url %}
-                  <a class="prefix-address-map-cell prefix-address-map-ip-cell state-{{ cell.state }}" href="{{ cell.url }}" role="gridcell" data-address-map-tooltip data-tooltip-name="{{ cell.tooltip_name|default:cell.label }}" data-tooltip-info="{{ cell.tooltip_info|default:cell.details }}"{% if cell.used_ip %} data-ip-context-menu data-edit-url="{{ cell.url }}" data-device-url="{{ cell.device_url }}"{% endif %} aria-label="{{ cell.details }}">
+                  <a {% if cell.ip_id and poll_zabbix %}data-zabbix-ip="{{ cell.ip_id|stringformat:'d' }}" data-base-info="{{ cell.base_info }}"{% endif %} class="prefix-address-map-cell prefix-address-map-ip-cell state-{{ cell.state }}" href="{{ cell.url }}" role="gridcell" data-address-map-tooltip data-tooltip-name="{{ cell.tooltip_name|default:cell.label }}" data-tooltip-info="{{ cell.tooltip_info|default:cell.details }}"{% if cell.used_ip %} data-ip-context-menu data-edit-url="{{ cell.url }}" data-device-url="{{ cell.device_url }}"{% endif %} aria-label="{{ cell.details }}">
                     {% if cell.zabbix %}<span class="pam-led pam-led-{{ cell.zabbix }}" aria-hidden="true"></span>{% endif %}
                     <strong class="prefix-address-map-ip-number">{{ cell.label }}</strong>
                     {% if cell.cell_name %}<small class="prefix-address-map-cell-name">{{ cell.cell_name }}</small>{% endif %}
                   </a>
                 {% else %}
-                  <div class="prefix-address-map-cell prefix-address-map-ip-cell state-{{ cell.state }}" role="gridcell" tabindex="0" data-address-map-tooltip data-tooltip-name="{{ cell.tooltip_name|default:cell.label }}" data-tooltip-info="{{ cell.tooltip_info|default:cell.details }}" aria-label="{{ cell.details }}">
+                  <div {% if cell.ip_id and poll_zabbix %}data-zabbix-ip="{{ cell.ip_id|stringformat:'d' }}" data-base-info="{{ cell.base_info }}"{% endif %} class="prefix-address-map-cell prefix-address-map-ip-cell state-{{ cell.state }}" role="gridcell" tabindex="0" data-address-map-tooltip data-tooltip-name="{{ cell.tooltip_name|default:cell.label }}" data-tooltip-info="{{ cell.tooltip_info|default:cell.details }}" aria-label="{{ cell.details }}">
                     {% if cell.zabbix %}<span class="pam-led pam-led-{{ cell.zabbix }}" aria-hidden="true"></span>{% endif %}
                     <strong class="prefix-address-map-ip-number">{{ cell.label }}</strong>
                     {% if cell.cell_name %}<small class="prefix-address-map-cell-name">{{ cell.cell_name }}</small>{% endif %}

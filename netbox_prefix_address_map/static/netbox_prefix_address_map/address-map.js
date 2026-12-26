@@ -3,6 +3,58 @@
 
   let contextMenu;
   let tooltip;
+  let tooltipCell;
+  const grid = document.querySelector("[data-zabbix-url]");
+  if (grid && grid.querySelector("[data-zabbix-ip]")) {
+    let busy = false;
+    const refresh = async () => {
+      if (busy || !grid.isConnected) return;
+      busy = true;
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 55000);
+      let statuses;
+      try {
+        const response = await fetch(grid.dataset.zabbixUrl, {
+          cache: "no-store", signal: controller.signal, headers: {Accept: "application/json"}
+        });
+        if (response.ok) {
+          const data = await response.json();
+          if (data.reason !== "connector_lookup_failed") statuses = data.statuses;
+        }
+      } catch {
+        // Mark existing indicators unknown until the next successful poll.
+      } finally {
+        clearTimeout(timeout);
+        busy = false;
+      }
+      for (const cell of grid.querySelectorAll("[data-zabbix-ip]")) {
+        let led = cell.querySelector(".pam-led");
+        const result = statuses ? statuses[cell.dataset.zabbixIp] :
+          (led ? ["unknown", "Refresh failed"] : null);
+        let info = cell.dataset.baseInfo;
+        if (result) {
+          if (!led) {
+            led = document.createElement("span");
+            led.setAttribute("aria-hidden", "true");
+            cell.prepend(led);
+          }
+          led.className = "pam-led pam-led-" + result[0];
+          info += " · Zabbix: " + result[1];
+        } else {
+          led?.remove();
+        }
+        cell.dataset.tooltipInfo = info;
+        cell.setAttribute("aria-label", info);
+        if (tooltipCell === cell && tooltip) {
+          tooltip.querySelector(".prefix-address-map-tooltip-info").textContent = info;
+        }
+      }
+    };
+    const timer = setInterval(() => {
+      if (grid.isConnected) refresh();
+      else clearInterval(timer);
+    }, 60000);
+  }
 
   function closeMenu() {
     if (contextMenu) {
@@ -91,6 +143,7 @@
   }
 
   function showTooltip(cell, x, y) {
+    tooltipCell = cell;
     const name = cell.dataset.tooltipName;
     if (!name) return;
     const element = ensureTooltip();

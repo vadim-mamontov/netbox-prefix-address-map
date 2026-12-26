@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.22
+
+- Match Zabbix interface checks and ICMP targets to each IP. A failure on another address no longer affects the cell.
+- Show one matching host in the tooltip and use its status for the LED. A dependent host takes precedence when it shares an address with the main host. Unmatched IPs have no LED.
+
+## 0.3.21 (preview)
+
+- Refresh subnet indicators and tooltips every 60 seconds without reloading the page.
+- Include LED styles in the page template and add a status endpoint for troubleshooting.
+
 ## 0.3.20
 
 - Show a right-aligned Zabbix status LED on subnet cells for linked devices. Hover or focus a cell to see individual host results.

@@ -480,24 +480,3 @@
   }
 
 }
-
-.prefix-address-map-ip-cell:has(> .pam-led) {
-  position: relative;
-  padding-inline: 22px;
-}
-
-.prefix-address-map-ip-cell .pam-led {
-  position: absolute;
-  right: 7px;
-  top: 50%;
-  transform: translateY(-50%);
-  pointer-events: none;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 33% 27%, white, transparent 38%), var(--pam-light, #a7afba);
-  box-shadow: 0 0 0 1px #17202a, 0 0 0 2px #ffffffaa, inset 0 -2px 3px #0004;
-}
-.pam-led-available { --pam-light: #31ff64; }
-.pam-led-unreachable { --pam-light: #ff1728; }
-.pam-led-disabled { --pam-light: #ffc107; }

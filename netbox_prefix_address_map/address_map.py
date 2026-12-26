@@ -234,8 +234,11 @@ def build_address_map(prefix, max_addresses=4096, min_prefix_length=None, user=N
             map_available = False
 
     elif map_available:
-        from .zabbix import ip_statuses
-        indicators = ip_statuses(address_records.values(), user)
+        from .zabbix import APP, apps, ip_statuses
+        visible_ips = IPAddress.objects.restrict(user, "view").filter(
+            pk__in=[r.pk for r in address_records.values()]
+        ).only("address", "assigned_object_type", "assigned_object_id") if user and apps.is_installed(APP) else []
+        indicators = ip_statuses(visible_ips, user)
 
         add_url = reverse("ipam:ipaddress_add")
         row = []
@@ -255,7 +258,7 @@ def build_address_map(prefix, max_addresses=4096, min_prefix_length=None, user=N
                 if network.version == 4
                 else str(offset)
             )
-            led = ""
+            led = summary = ""
             cell_name = ""
             tooltip_name = ""
             device_url = ""
@@ -302,7 +305,7 @@ def build_address_map(prefix, max_addresses=4096, min_prefix_length=None, user=N
                     device_url = _record_device_url(record)
                     if record.pk in indicators:
                         led, summary = indicators[record.pk]
-                        details += f" · Zabbix: {summary}"
+
                 elif covering_child is not None:
                     state = "subnet"
                     details = f"{address} · Subnet {covering_child.prefix} ({covering_child.status})"
@@ -315,6 +318,9 @@ def build_address_map(prefix, max_addresses=4096, min_prefix_length=None, user=N
                 url = f"{add_url}?{query}"
                 details = f"{address} · Available · Click to add this IP address"
 
+            base_info = details
+            if led:
+                details += f" · Zabbix: {summary}"
             row.append(
                 {
                     "label": label,
@@ -323,6 +329,8 @@ def build_address_map(prefix, max_addresses=4096, min_prefix_length=None, user=N
                     "details": details,
                     "url": url,
                     "cell_name": cell_name,
+                    "ip_id": record.pk if used_ip else None,
+                    "base_info": base_info,
                     "zabbix": led,
                     "device_url": device_url,
                     "tooltip_name": tooltip_name,

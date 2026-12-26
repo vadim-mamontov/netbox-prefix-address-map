@@ -2,6 +2,7 @@
 
 | Plugin release | Minimum NetBox | Maximum NetBox | Verified against |
 |---|---:|---:|---|
+| 0.3.22 | 4.7.0 | 4.7.x | 4.7.6 (Docker deployment) |
 | 0.3.20 | 4.7.0 | 4.7.x | 4.7.6 (Docker deployment) |
 | 0.3.19 | 4.7.0 | 4.7.x | 4.7.6 (Docker deployment) |
 | 0.3.18 | 4.7.0 | 4.7.x | 4.7.6 (Docker deployment) |
