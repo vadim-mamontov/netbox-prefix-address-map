@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.23
+
+- Search the prefix tree on root and subnet maps. The tree expands matching branches, highlights results and shows a count without navigating away from the current map.
+- Clear the search or press Esc to restore the previous tree state.
+
 ## 0.3.22
 
 - Match Zabbix interface checks and ICMP targets to each IP. A failure on another address no longer affects the cell.

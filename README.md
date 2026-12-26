@@ -1,6 +1,6 @@
 # NetBox Prefix Address Map
 
-Version **0.3.22** adds an **Address Map** tab to NetBox Prefix pages. It shows address usage as colored cells, or renders contained prefixes as proportional blocks when a prefix is used as a container.
+Version **0.3.23** adds an **Address Map** tab to NetBox Prefix pages. It shows address usage as colored cells, or renders contained prefixes as proportional blocks when a prefix is used as a container.
 
 See [COMPATIBILITY.md](COMPATIBILITY.md) for the version matrix and [CHANGELOG.md](CHANGELOG.md) for release notes.
 
@@ -9,6 +9,7 @@ See [COMPATIBILITY.md](COMPATIBILITY.md) for the version matrix and [CHANGELOG.m
 - Open **IPAM → Prefixes** to browse top-level allocations by VRF and address family. **Prefix list** opens the standard table. The overview omits unallocated gaps and caps block height at 16 rows.
 - Drag the tree divider or focus it and use the arrow keys. The browser remembers the width in a cookie. Click **Prefix tree** to collapse it. With less than 640 CSS pixels of available space, the tree sits above the map.
 - Tree entries show the Site. When a child shares its parent’s Site or lacks a Site, the tree shows its description and VLAN when available.
+- Type in **Search prefixes** to filter by prefix or by the site, description or VLAN shown in the tree. Matching branches expand and the tree highlights results as you type. Click a prefix to change the map. Clear the field or press **Esc** to restore the previous branches and scroll position.
 - Use the button beside the NetBox logo to switch between the full desktop sidebar and icons. This browser preference applies across NetBox pages.
 
 - Summary statistics: total, used or allocated, free or unallocated, utilization, usable range, network, netmask, and broadcast.
@@ -110,14 +111,14 @@ This is for the standard NetBox release-archive or Git installation under `/opt/
 
    ```shell
    sudo install -d -m 0755 /opt/netbox/plugins/wheels
-   sudo install -m 0644 netbox_prefix_address_map-0.3.22-py3-none-any.whl \
+   sudo install -m 0644 netbox_prefix_address_map-0.3.23-py3-none-any.whl \
        /opt/netbox/plugins/wheels/
    ```
 
 2. Add this wheel path on its own line in `/opt/netbox/local_requirements.txt`:
 
    ```text
-   /opt/netbox/plugins/wheels/netbox_prefix_address_map-0.3.22-py3-none-any.whl
+   /opt/netbox/plugins/wheels/netbox_prefix_address_map-0.3.23-py3-none-any.whl
    ```
 
    Keep the existing requirements. NetBox's upgrade script reinstalls packages from this file when it rebuilds the virtual environment.

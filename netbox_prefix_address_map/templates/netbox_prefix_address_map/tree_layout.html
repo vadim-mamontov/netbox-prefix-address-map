@@ -7,7 +7,7 @@
 }
 .pam-content, .pam-layout > details { min-width: 0; }
 .pam-layout > details { position: sticky; top: 4.5rem; }
-.pam-layout .prefix-address-map-tree .card-body { max-height: calc(100dvh - 10rem); padding: .65rem; }
+.pam-layout .prefix-address-map-tree .card-body { max-height: calc(100dvh - 14rem); padding: .65rem; }
 .pam-layout .prefix-address-map-tree a { max-width: calc(100% - 1.25rem); vertical-align: middle; padding-block: .15rem; }
 .pam-layout .prefix-address-map-tree a span { min-width: 0; overflow-wrap: anywhere; }
 .pam-node-info { display: block; color: var(--tblr-secondary, #667382); font-weight: 400; }
@@ -45,4 +45,10 @@
   #pam-tree:not([open]) > summary::before,
   #pam-tree:not([open]) .prefix-address-map-tree-caption-icon { margin: 0; }
 }
+#pam-tree .pam-tree-search { padding: .6rem .65rem 0; }
+#pam-tree .pam-tree-search [role=status]:not(:empty) { margin-top: .3rem; }
+#pam-tree .pam-match { background: #ffe187; color: #392900; }
+#pam-tree .pam-match .pam-node-info { color: inherit; }
+#pam-tree .pam-match.is-current { box-shadow: inset 0 0 0 2px var(--tblr-primary, #066fd1); }
+#pam-tree [hidden] { display: none !important; }
 </style>
