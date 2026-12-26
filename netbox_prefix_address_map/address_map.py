@@ -234,6 +234,9 @@ def build_address_map(prefix, max_addresses=4096, min_prefix_length=None, user=N
             map_available = False
 
     elif map_available:
+        from .zabbix import ip_statuses
+        indicators = ip_statuses(address_records.values(), user)
+
         add_url = reverse("ipam:ipaddress_add")
         row = []
         row_start = int(network.network_address)
@@ -252,6 +255,7 @@ def build_address_map(prefix, max_addresses=4096, min_prefix_length=None, user=N
                 if network.version == 4
                 else str(offset)
             )
+            led = ""
             cell_name = ""
             tooltip_name = ""
             device_url = ""
@@ -296,6 +300,9 @@ def build_address_map(prefix, max_addresses=4096, min_prefix_length=None, user=N
                     )
                     url = reverse("ipam:ipaddress_edit", kwargs={"pk": record.pk})
                     device_url = _record_device_url(record)
+                    if record.pk in indicators:
+                        led, summary = indicators[record.pk]
+                        details += f" · Zabbix: {summary}"
                 elif covering_child is not None:
                     state = "subnet"
                     details = f"{address} · Subnet {covering_child.prefix} ({covering_child.status})"
@@ -316,6 +323,7 @@ def build_address_map(prefix, max_addresses=4096, min_prefix_length=None, user=N
                     "details": details,
                     "url": url,
                     "cell_name": cell_name,
+                    "zabbix": led,
                     "device_url": device_url,
                     "tooltip_name": tooltip_name,
                     "used_ip": used_ip,

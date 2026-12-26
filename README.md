@@ -1,6 +1,6 @@
 # NetBox Prefix Address Map
 
-Version **0.3.19** adds an **Address Map** tab to NetBox Prefix pages. It shows address usage as colored cells, or renders contained prefixes as proportional blocks when a prefix is used as a container.
+Version **0.3.20** adds an **Address Map** tab to NetBox Prefix pages. It shows address usage as colored cells, or renders contained prefixes as proportional blocks when a prefix is used as a container.
 
 See [COMPATIBILITY.md](COMPATIBILITY.md) for the version matrix and [CHANGELOG.md](CHANGELOG.md) for release notes.
 
@@ -110,14 +110,14 @@ This is for the standard NetBox release-archive or Git installation under `/opt/
 
    ```shell
    sudo install -d -m 0755 /opt/netbox/plugins/wheels
-   sudo install -m 0644 netbox_prefix_address_map-0.3.19-py3-none-any.whl \
+   sudo install -m 0644 netbox_prefix_address_map-0.3.20-py3-none-any.whl \
        /opt/netbox/plugins/wheels/
    ```
 
 2. Add this wheel path on its own line in `/opt/netbox/local_requirements.txt`:
 
    ```text
-   /opt/netbox/plugins/wheels/netbox_prefix_address_map-0.3.19-py3-none-any.whl
+   /opt/netbox/plugins/wheels/netbox_prefix_address_map-0.3.20-py3-none-any.whl
    ```
 
    Keep the existing requirements. NetBox's upgrade script reinstalls packages from this file when it rebuilds the virtual environment.
@@ -175,3 +175,7 @@ For Docker, rebuild the custom image with the new plugin source and deploy it to
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+### Optional Zabbix indicators
+
+With netbox-zabbix-connector installed, linked device IPs show polling status at page load. Green means available, red indicates a failed interface or ICMP check, amber means monitoring is disabled and gray means unknown. Hover or focus the cell for individual host results. For multiple links the priority is red, gray, green, then amber. Viewing indicators requires access to the device and Zabbix server.

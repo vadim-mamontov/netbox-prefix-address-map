@@ -3,8 +3,8 @@
 
 {% block head %}
   {{ block.super }}
-  <link rel="stylesheet" href="{% static 'netbox_prefix_address_map/address-map.css' %}?v=0.3.19">
-  <script defer src="{% static 'netbox_prefix_address_map/address-map.js' %}?v=0.3.19"></script>
+  <link rel="stylesheet" href="{% static 'netbox_prefix_address_map/address-map.css' %}?v=0.3.20-led2">
+  <script defer src="{% static 'netbox_prefix_address_map/address-map.js' %}?v=0.3.20-led2"></script>
   {% include 'netbox_prefix_address_map/tree_layout.html' %}
 {% endblock head %}
 
@@ -147,11 +147,13 @@
               {% for cell in row %}
                 {% if cell.url %}
                   <a class="prefix-address-map-cell prefix-address-map-ip-cell state-{{ cell.state }}" href="{{ cell.url }}" role="gridcell" data-address-map-tooltip data-tooltip-name="{{ cell.tooltip_name|default:cell.label }}" data-tooltip-info="{{ cell.tooltip_info|default:cell.details }}"{% if cell.used_ip %} data-ip-context-menu data-edit-url="{{ cell.url }}" data-device-url="{{ cell.device_url }}"{% endif %} aria-label="{{ cell.details }}">
+                    {% if cell.zabbix %}<span class="pam-led pam-led-{{ cell.zabbix }}" aria-hidden="true"></span>{% endif %}
                     <strong class="prefix-address-map-ip-number">{{ cell.label }}</strong>
                     {% if cell.cell_name %}<small class="prefix-address-map-cell-name">{{ cell.cell_name }}</small>{% endif %}
                   </a>
                 {% else %}
                   <div class="prefix-address-map-cell prefix-address-map-ip-cell state-{{ cell.state }}" role="gridcell" tabindex="0" data-address-map-tooltip data-tooltip-name="{{ cell.tooltip_name|default:cell.label }}" data-tooltip-info="{{ cell.tooltip_info|default:cell.details }}" aria-label="{{ cell.details }}">
+                    {% if cell.zabbix %}<span class="pam-led pam-led-{{ cell.zabbix }}" aria-hidden="true"></span>{% endif %}
                     <strong class="prefix-address-map-ip-number">{{ cell.label }}</strong>
                     {% if cell.cell_name %}<small class="prefix-address-map-cell-name">{{ cell.cell_name }}</small>{% endif %}
                   </div>

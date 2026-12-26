@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.20
+
+- Show a right-aligned Zabbix status LED on subnet cells for linked devices. Hover or focus a cell to see individual host results.
+- Batch requests by Zabbix server on page load. A failed lookup shows gray, and installations without the optional connector keep the usual address grid.
+
 ## 0.3.19
 
 - Package tree layout styles with the page templates. The tree sits beside the map when at least 640 CSS pixels are available and stacks above it on narrower pages.
